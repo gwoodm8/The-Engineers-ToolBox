@@ -167,7 +167,8 @@ window.WR = window.WR || {};
       if (edge) parts.push(part(8, edge, 'Edge', 'ins-edge', EDGE[edge] + '.', EDGE[edge].toLowerCase()));
       if (hand) parts.push(part(9, hand, 'Hand', 'ins-hand', HAND[hand] + '.', HAND[hand].toLowerCase().replace(/ \(.*/, '')));
       if (opt) parts.push(part(10, opt, 'Maker’s code', 'ins-maker', optText(opt), null));
-      return { parts, system: 'metric', equiv: metricToInch(sh, size, th, rad, s.slice(0, 4)), ok: !parts.some(p => p.bad) };
+      const geo = { sh, cl: s[1], ty: s[3], size, ic: ic || null, t: t || null, r: rad ? (rad === 'M0' ? 0 : +rad / 10) : null, hand };
+      return { parts, system: 'metric', geo, equiv: metricToInch(sh, size, th, rad, s.slice(0, 4)), ok: !parts.some(p => p.bad) };
     }
     m = s.match(/^([A-Z])([A-Z])([A-Z])([A-Z])(\d)(\d(?:\.5)?)(0\.5|\d)(?:-?([A-Z0-9]+))?$/);
     if (m) {
@@ -178,11 +179,12 @@ window.WR = window.WR || {};
       parts.push(part(6, tn, 'Thickness (inch)', 'ins-inch', `${tn} sixteenths of an inch: ${inchFrac(t)} (${num(t, 2)} mm) thick.`, `${inchFrac(t)} thick`));
       parts.push(part(7, rn, 'Corner radius (inch)', 'ins-inch', +rn === 0 ? 'Sharp corner.' : `${rn} sixty-fourths of an inch: ${inchFrac(r)} (about ${num(r, 1)} mm) corner radius.`, +rn === 0 ? 'sharp corner' : `${inchFrac(r)} corner radius`));
       if (opt) parts.push(part(10, opt, 'Maker’s code', 'ins-maker', optText(opt), null));
-      return { parts, system: 'inch', equiv: inchToMetric(sh, ic, t, r, s.slice(0, 4)), ok: !parts.some(p => p.bad) };
+      const geo = { sh, cl: s[1], ty: s[3], ic, t, r };
+      return { parts, system: 'inch', geo, equiv: inchToMetric(sh, ic, t, r, s.slice(0, 4)), ok: !parts.some(p => p.bad) };
     }
     // Not complete yet: decode the letters typed so far
     const lead = (s.match(/^[A-Z]{1,4}/) || [''])[0];
-    return { parts: head4(lead), partial: true, ok: false };
+    return { parts: head4(lead), partial: true, ok: false, geo: { sh: lead[0], cl: lead[1], ty: lead[3] } };
   }
   function optText(opt) {
     const g = GROUPS.find(x => x.t === opt[0]);
@@ -257,7 +259,8 @@ window.WR = window.WR || {};
       parts.push(part(8, len, 'Tool length', 'hol-length', LEN[len] ? `${LEN[len]} mm overall length.` : len === 'X' ? 'Special length.' : notStd, LEN[len] ? `${LEN[len]} mm long` : null, !(len in LEN)));
       parts.push(part(9, edge, 'Insert size', 'hol-edge', `Takes inserts with size code ${edge} (${+edge} mm cutting edge).`, `size ${edge} inserts`));
       if (opt) parts.push(part(10, opt, 'Maker’s option', 'hol-maker', 'Maker-specific option, such as high-pressure coolant or a special pocket. Check the catalogue.', null));
-      return { parts, system: 'ISO', insert: `${sh}${cl}M${insType(c)} ${edge}…`, ok: !parts.some(p => p.bad) };
+      const geo = { kind: 'turn', clamp: c, sh, st: s[2], cl, hand: s[4], H: +hh, B: +bb, edge };
+      return { parts, system: 'ISO', geo, insert: `${sh}${cl}M${insType(c)} ${edge}…`, ok: !parts.some(p => p.bad) };
     }
     m = s.match(/^([SACE])(\d{2})([A-Z])-?([CDMPS])([A-Z])([A-Z])([A-Z])([RLN])(\d{2})(?:-?([A-Z0-9]+))?$/);
     if (m) {
@@ -270,7 +273,9 @@ window.WR = window.WR || {};
       parts.push(...holderTail(s, s[4] === '-' ? 5 : 4, 4));
       parts.push(part(9, edge, 'Insert size', 'hol-edge', `Takes inserts with size code ${edge}.`, `size ${edge} inserts`));
       if (opt) parts.push(part(10, opt, 'Maker’s option', 'hol-maker', 'Maker-specific option. Check the catalogue.', null));
-      return { parts, system: 'boring', insert: `${sh}${cl}M${insType(c)} ${edge}…`, ok: !parts.some(p => p.bad) };
+      const o = s[4] === '-' ? 5 : 4;
+      const geo = { kind: 'bore', clamp: c, sh, st: s[o + 2], cl, hand: s[o + 4], D: +dia, edge };
+      return { parts, system: 'boring', geo, insert: `${sh}${cl}M${insType(c)} ${edge}…`, ok: !parts.some(p => p.bad) };
     }
     m = s.match(/^([CDMPS])([A-Z])([A-Z])([A-Z])([RLN])(\d{2})(\d)([A-F])(?:-?([A-Z0-9]+))?$/);
     if (m) { // ANSI inch: shank in 1/16″, insert IC in 1/8″, length letter
@@ -280,11 +285,12 @@ window.WR = window.WR || {};
       parts.push(part(6, q, 'Shank size (inch)', 'hol-inch', `${q} sixteenths: ${inchFrac(sq * 25.4)} square shank (${num(sq * 25.4, 1)} mm).`, `${inchFrac(sq * 25.4)} square shank`));
       parts.push(part(7, icn, 'Insert IC (inch)', 'hol-inch', `${icn} eighths: takes ${inchFrac(icn / 8 * 25.4)} IC inserts.`, `${inchFrac(icn / 8 * 25.4)} IC inserts`));
       parts.push(part(8, len, 'Tool length (inch)', 'hol-inch', `${ANSI_LEN[len]}″ overall length.`, `${ANSI_LEN[len]}″ long`));
-      return { parts, system: 'inch', insert: `${sh}${cl}M${insType(c)} ${icn}…`, ok: !parts.some(p => p.bad) };
+      const geo = { kind: 'turn', clamp: c, sh, st: s[2], cl, hand: s[4], H: sq * 25.4, B: sq * 25.4, ic: icn / 8 * 25.4 };
+      return { parts, system: 'inch', geo, insert: `${sh}${cl}M${insType(c)} ${icn}…`, ok: !parts.some(p => p.bad) };
     }
     const lead = (s.match(/^[A-Z]{1,5}/) || [''])[0];
-    if (/^[SACE]\d/.test(s)) return { parts: [], partial: true, ok: false, bore: true };
-    return { parts: holderTail(lead, 0), partial: true, ok: false };
+    if (/^[SACE]\d/.test(s)) return { parts: [], partial: true, ok: false, bore: true, geo: { kind: 'bore', D: +(s.match(/^[SACE](\d{2})/) || [0, 20])[1] } };
+    return { parts: holderTail(lead, 0), partial: true, ok: false, geo: { kind: 'turn', clamp: lead[0], sh: lead[1], st: lead[2], cl: lead[3], hand: lead[4] } };
   }
   function holderSummary(r) {
     const s = r.parts.filter(p => p.short).map(p => p.short);
@@ -319,9 +325,101 @@ window.WR = window.WR || {};
   const INS_EX = ['CNMG 120408-PM', 'DCMT 11T304-MF', 'TNMG 160404', 'VBMT 160404', 'WNMG 080408', 'SNMG 120412', 'CCGT 09T302-AL', 'RCMT 10T3M0', 'CNMG 432'];
   const HOL_EX = ['MCLNR 2525M12', 'PCLNR 2020K12', 'DDJNR 2525M15', 'SVJBR 2020K16', 'SCLCR 1616H09', 'MWLNL 2525M08', 'PSSNR 2525M12', 'SVVCN 2020K16', 'S20S-SCLCR09', 'MCLNR 164D'];
 
+
+  /* ---------- 3D models and "fits" cards ---------- */
+  const V3 = WR.view3d;
+  const shapeOf = sh => (SHAPE[sh] && SHAPE[sh][3]) || (sh === 'R' ? null : SHAPE.C[3]);
+  // Common thickness for an insert of this IC (mm): [code, mm]
+  function stdThick(ic, negative) {
+    const k = negative ? (ic < 7 ? '03' : ic < 13 ? '04' : ic < 20 ? '06' : '09') : (ic < 5 ? '01' : ic < 7 ? '02' : ic < 10 ? 'T3' : '04');
+    return [k, THICK[k]];
+  }
+  const holeOf = ty => { const v = TYPE[ty]; return !v ? 1 : /^No hole/.test(v[0]) ? 0 : /countersink/.test(v[0]) ? 2 : 1; };
+  const chipOf = ty => { const v = TYPE[ty]; return !v ? 1 : v[1] === 'Both sides' ? 2 : v[1] === 'One side' ? 1 : 0; };
+  const clrOf = cl => (cl in CLEAR ? (CLEAR[cl] ?? 7) : 0);
+  // Full insert geometry from a (possibly partial) decode, with sensible defaults
+  function insGeom(g) {
+    const sh = SHAPE[g.sh] ? g.sh : 'C', a = shapeOf(sh);
+    let ic = g.ic;
+    if (!ic && g.size && IC[sh] && IC[sh][g.size]) ic = IC[sh][g.size];
+    if (!ic && g.size) ic = sh === 'R' ? +g.size : V3.icFromEdge(a && a[0], a && a[1], +g.size);
+    ic = ic || 12.7;
+    const neg = clrOf(g.cl) === 0;
+    return { sh, angles: a && a[0], sides: a && a[1], ic, t: g.t || stdThick(ic, neg)[1], r: g.r ?? 0.8, clr: clrOf(g.cl),
+      hole: g.ty ? holeOf(g.ty) : 1, chip: g.ty ? chipOf(g.ty) : 2 };
+  }
+  const mm = x => num(x, 2) + ' mm';
+
+  // Holders an insert typically fits: [style list, boring style]
+  const FITS = { C: [['L', 'B'], 'L'], D: [['J', 'N'], 'U'], S: [['S', 'R', 'D'], 'K'], T: [['G', 'J', 'F'], 'F'], V: [['J', 'V'], 'U'], W: [['L'], 'L'], R: [['D'], null] };
+  const NEUTRAL = { N: 1, V: 1, D: 1 };
+  const card = (calc, code, line, small) => `<button type="button" class="fit" data-load="${calc}" data-code="${esc(code)}"><b class="mono">${esc(code)}</b><span>${esc(line)}</span>${small ? `<small>${esc(small)}</small>` : ''}</button>`;
+  function holderCards(r) {
+    if (!r || r.partial) return '';
+    let g = r.geo;
+    if (r.system === 'inch') { if (!r.equiv) return ''; g = decodeInsert(r.equiv).geo; }
+    const fit = FITS[g.sh], how = TYPE[g.ty] && TYPE[g.ty][2];
+    if (!fit || !how || how === 'See maker' || !(g.cl in CLEAR)) return `<div class="fits"><h4>Holders it fits</h4>${H.hint('No common standard holders for this shape and type: check the maker’s catalogue.')}</div>`;
+    const ic = insGeom(g).ic, clamps = how === 'Screw' ? ['S'] : how === 'Top clamp' ? ['C'] : ['P', 'D', 'M'];
+    const shank = ic < 7 ? '1616H' : ic < 10 ? '2020K' : '2525M';
+    const codes = [];
+    fit[0].forEach((st, i) => codes.push(`${clamps[0]}${g.sh}${st}${g.cl}${NEUTRAL[st] ? 'N' : 'R'} ${shank}${g.size}`));
+    if (clamps[1]) codes.splice(1, 0, `${clamps[1]}${g.sh}${fit[0][0]}${g.cl}R ${shank}${g.size}`);
+    if (fit[1] && how !== 'Top clamp') {
+      const [d, l] = ic < 7 ? ['12', 'M'] : ic < 8.5 ? ['16', 'R'] : ic < 10 ? ['20', 'S'] : ic < 13 ? ['25', 'T'] : ['32', 'U'];
+      codes.push(`S${d}${l}-${how === 'Screw' ? 'S' : 'P'}${g.sh}${fit[1]}${g.cl}R${g.size}`);
+    }
+    const cards = codes.map(c => {
+      const h = decodeHolder(c); if (!h || !h.ok) return '';
+      const st = h.geo.st, v = STYLE[st];
+      const line = `${CLAMP[h.geo.clamp][0]} · ${num(v[0], 1)}° approach · ${v[2].toLowerCase()}`;
+      return card('holdercode', c, line, h.system === 'boring' ? `Boring bar, ${h.geo.D} mm diameter. Min. bore is larger: check the maker’s data.` : `${h.geo.H} × ${h.geo.B} mm shank${NEUTRAL[st] ? ', neutral' : ', right-hand (L for left-hand)'}`);
+    }).join('');
+    return `<div class="fits"><h4>Holders it typically fits</h4><div class="fitgrid">${cards}</div>${H.hint('Typical matches, not a complete list. Shank size is your choice; check the maker’s catalogue for the exact pocket, shim and screw.')}</div>`;
+  }
+  function insertCards(r) {
+    if (!r || r.partial) return '';
+    const g = r.geo;
+    if (!SHAPE[g.sh] || !(g.cl in CLEAR) || !CLAMP[g.clamp]) return '';
+    let size = g.edge;
+    if (!size && g.ic) { const map = IC[g.sh] || {}; size = Object.keys(map).find(k => Math.abs(map[k] - g.ic) < 0.06); }
+    if (!size) return '';
+    const ic = insGeom({ sh: g.sh, size }).ic, neg = clrOf(g.cl) === 0, [tk] = stdThick(ic, neg);
+    const round = g.sh === 'R', R = x => (round ? 'M0' : x);
+    const types = g.clamp === 'S' ? [['M', 'T', '04', 'General turning'], ['M', 'T', '08', 'General and light roughing'], ['G', 'T', '02', 'Ground and sharp: aluminium and finishing']]
+      : g.clamp === 'C' ? [['M', 'N', '08', 'Plain top-clamped insert'], ['G', 'N', '12', 'Ground, e.g. ceramic grades']]
+        : [['M', 'G', '04', 'Finishing'], ['M', 'G', '08', 'General turning: the most common'], ['M', 'M', '12', 'Roughing (chipbreaker one side)']];
+    const seen = new Set();
+    const cards = types.map(([tol, ty, rad, use]) => {
+      const c = `${g.sh}${g.cl}${tol}${ty} ${size}${tk}${R(rad)}`;
+      if (seen.has(c)) return ''; seen.add(c);
+      const d = decodeInsert(c); if (!d || !d.ok) return '';
+      return card('insertcode', c, round ? 'Round insert' : `${+rad / 10} mm corner radius · ${use}`, insertSummary(d));
+    }).join('');
+    return `<div class="fits"><h4>Inserts it typically takes</h4><div class="fitgrid">${cards}</div>${H.hint('Add the maker’s chipbreaker code and pick a grade for your material (P, M, K, N, S or H). Any insert with the same first, second and size positions should fit.')}</div>`;
+  }
+  // Show the 3D model (created when first needed)
+  function model(root, sel, build, opts) {
+    const host = root.querySelector(sel);
+    if (!host || !V3) return;
+    try {
+      const v = host._v || (host._v = V3.viewer(host, opts));
+      const [m, cap] = build(); v.set(m, cap, cap);
+      host.hidden = false;
+    } catch (e) { console.error(e); host.hidden = true; }
+  }
+  // Fits cards open the other decoder with that code
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-load]'); if (!b) return;
+    const root = document.querySelector(`[data-calc="${b.dataset.load}"]`); if (!root) return;
+    const inp = H.get(root, 'code'); inp.value = b.dataset.code; inp.dispatchEvent(new Event('input', { bubbles: true }));
+    location.hash = 'calc-' + b.dataset.load;
+  });
+  const modelHTML = '<div class="v3d-host" hidden></div><div class="fits-host"></div>';
+
   WR.calcs.insertcode = {
     title: 'Insert code decoder',
-    html: codeInput('Insert code (metric or inch)', 'CNMG 120408-PM', 'e.g. CNMG 120408-PM') + exampleChips(INS_EX) + H.out,
+    html: codeInput('Insert code (metric or inch)', 'CNMG 120408-PM', 'e.g. CNMG 120408-PM') + exampleChips(INS_EX) + H.out + modelHTML,
     init(root) {
       const render = () => {
         const r = decodeInsert(H.get(root, 'code').value);
@@ -333,13 +431,20 @@ window.WR = window.WR || {};
           extra += `<div><span>Fits holders with</span><b>${t === 'Screw' ? 'S (screw) clamping' : t === 'Top clamp' ? 'C (top) clamping' : t === 'See maker' ? 'see maker' : 'P, M or D clamping'}, shape ${esc(r.parts[0].code)}, clearance ${esc(r.parts[1].code)}</b></div>`;
         }
         H.show(root, renderDecoded(r, r && !r.partial ? insertSummary(r) : '', extra));
+        model(root, '.v3d-host', () => {
+          const g = insGeom(r ? r.geo : {});
+          const cap = (r && !r.partial ? '' : 'Preview, finish the code for exact sizes. ') +
+            `${SHAPE[g.sh][0]} insert, ${mm(g.ic)} IC, ${mm(g.t)} thick, ${g.sh === 'R' ? 'round' : g.r ? mm(g.r) + ' corner radius' : 'sharp corner'}, ${g.clr ? g.clr + '° clearance' : 'negative (0°)'}. Drawn to scale; the cutting edge is outlined.`;
+          return [V3.insertMesh(g).m, cap];
+        });
+        root.querySelector('.fits-host').innerHTML = holderCards(r);
       };
       wireDecoder(root, render);
     }
   };
   WR.calcs.holdercode = {
     title: 'Tool holder code decoder',
-    html: codeInput('Holder or boring bar code', 'MCLNR 2525M12', 'e.g. MCLNR 2525M12 or S20S-SCLCR09') + exampleChips(HOL_EX) + H.out,
+    html: codeInput('Holder or boring bar code', 'MCLNR 2525M12', 'e.g. MCLNR 2525M12 or S20S-SCLCR09') + exampleChips(HOL_EX) + H.out + modelHTML,
     init(root) {
       const render = () => {
         const r = decodeHolder(H.get(root, 'code').value);
@@ -347,6 +452,18 @@ window.WR = window.WR || {};
         if (r && r.partial) extra = H.hint(r.bore ? 'Boring bar: bar type, diameter and length letter, then the holder letters, e.g. S20S-SCLCR09.' : r.parts.length < 5 ? 'Positions 1–5 are letters: clamping, insert shape, style, insert clearance and hand.' : 'Next: shank height and width, a length letter and the insert size, e.g. 2525M12.');
         else if (r) extra = `<div><span>Takes inserts like</span><b>${esc(r.insert)}</b></div>`;
         H.show(root, renderDecoded(r, r && !r.partial ? holderSummary(r) : '', extra));
+        model(root, '.v3d-host', () => {
+          const g = (r && r.geo) || { kind: 'turn' }, clamp = CLAMP[g.clamp] ? g.clamp : 'P', sh = SHAPE[g.sh] ? g.sh : 'C';
+          const cl = g.cl in CLEAR ? g.cl : (clamp === 'S' ? 'C' : 'N');
+          const ins = insGeom({ sh, cl, size: g.edge, ic: g.ic, ty: insType(clamp) === '?' ? 'G' : insType(clamp), r: 0.8 });
+          const kr = STYLE[g.st] ? STYLE[g.st][0] : 95, hand = HAND[g.hand] ? g.hand : 'R';
+          const h = { kind: g.kind, clamp, kr, hand, H: g.H || 25, B: g.B || 25, D: g.D || 20, ins };
+          const body = g.kind === 'bore' ? `${h.D} mm boring bar` : `${num(h.H, 1)} × ${num(h.B, 1)} mm holder`;
+          const cap = (r && !r.partial ? '' : 'Preview, finish the code for exact sizes. ') +
+            `${body}, ${CLAMP[clamp][0].toLowerCase()}, ${num(kr, 1)}° approach, ${HAND[hand].toLowerCase().replace(/ \(.*/, '')}, with a ${mm(ins.ic)} IC ${SHAPE[sh][0].toLowerCase()} insert. Shank shortened; pocket and clamp simplified.`;
+          return [V3.holderMesh(h), cap];
+        }, { view: [2.45, 0.6], fit: 1.1 });
+        root.querySelector('.fits-host').innerHTML = insertCards(r);
       };
       wireDecoder(root, render);
     }

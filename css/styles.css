@@ -342,3 +342,23 @@ tr.flash td { animation: flash 2.4s ease-out; }
   .jump { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
   .jump a { flex: none; }
 }
+
+/* ---------- 3D model and "fits" cards ---------- */
+.v3d { margin-top: 16px; }
+.v3d-stage { position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, var(--panel) 0%, var(--panel2) 75%); }
+.v3d canvas { display: block; width: 100%; height: clamp(240px, 42vw, 380px); cursor: grab; touch-action: none; }
+.v3d canvas:active { cursor: grabbing; }
+.v3d-bar { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+.v3d-bar .btn { min-height: 30px; padding: 2px 9px; font-size: 13px; background: var(--panel); }
+.v3d-cap { color: var(--mute); font-size: 13px; margin: 6px 2px 0; }
+.fits { margin-top: 18px; }
+.fits h4 { margin: 0 0 8px; font-size: 15px; }
+.fitgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }
+.fit { display: grid; gap: 3px; text-align: start; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.fit:hover, .fit:focus-visible { border-color: var(--acc); }
+.fit b { color: var(--acc); font-size: 16px; }
+.fit span { font-size: 14px; }
+.fit small { color: var(--mute); font-size: 12.5px; line-height: 1.35; }
+@media print { .v3d, .fits { display: none; } }

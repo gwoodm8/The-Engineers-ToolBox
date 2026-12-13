@@ -20,8 +20,8 @@ A fast, searchable reference for machinists, fabricators, apprentices and worksh
 | Hardness & heat treatment | HRC / HV / HB / UTS, processes, tool steels, temper colours | — |
 | Sheet & wire gauges | MSG steel, galvanised, stainless, AWG, SWG | Bend allowance and deduction |
 | Torque | Metric 8.8 / 10.9 / 12.9 / A2-70, SAE Grade 2 / 5 / 8 (UNC and UNF) | Torque from thread, class and nut factor |
-| Carbide insert codes | Every position of the ISO 1832 code (shape, clearance, tolerance, type, size, thickness, corner radius, edge, hand, maker's chipbreaker), shape drawings, ISO material groups, ANSI inch codes, worked examples | Insert code decoder: metric or inch, with the equivalent code and matching holder |
-| Tool holder codes | Every position of the ISO 5608 holder code (clamping, insert shape, style and approach angle, clearance, hand, shank, length, insert size), approach-angle drawings, boring bars (ISO 6261), ANSI inch holders, worked examples | Holder and boring bar decoder, with the inserts it takes |
+| Carbide insert codes | Every position of the ISO 1832 code (shape, clearance, tolerance, type, size, thickness, corner radius, edge, hand, maker's chipbreaker), shape drawings, ISO material groups, ANSI inch codes, worked examples | Insert code decoder: metric or inch, with the equivalent code, a 3D model you can rotate, and cards for the holders it fits |
+| Tool holder codes | Every position of the ISO 5608 holder code (clamping, insert shape, style and approach angle, clearance, hand, shank, length, insert size), approach-angle drawings, boring bars (ISO 6261), ANSI inch holders, worked examples | Holder and boring bar decoder, with a 3D model and cards for the inserts it takes |
 
 The insert and holder decoders accept codes with or without spaces and dashes (`cnmg120408pm`, `CNMG 120408-PM`, `CNMG 432`, `S20S-SCLCR09`). While you type they explain the positions entered so far. Each position in the decoded code links to its full reference table. The worked-example tables are produced by the same decoders, so they always agree with them.
 
@@ -52,6 +52,7 @@ index.html        page shell: header, search, hero, footer
 css/styles.css    all styling (colours are CSS variables at the top)
 js/data.js        all reference data and section definitions
 js/calcs.js       calculators
+js/view3d.js      small 3D viewer for the insert and holder models (no library)
 js/tooling.js     carbide insert and tool holder sections, data and decoders
 js/app.js         view switching (hash routing), sidebar, search, print and copy
 ```
@@ -124,6 +125,8 @@ Then put `C('mycalc')` in a section's blocks. The helpers `field`, `select`, `va
 
 ### Insert and holder data
 All of it is in `js/tooling.js`: `SHAPE`, `CLEAR`, `TOL`, `TYPE`, `IC` (size code → inscribed circle per shape), `THICK`, `EDGE` and `HAND` for inserts; `CLAMP`, `STYLE` (approach angles), `LEN` and `BAR` for holders. Add a size or letter there, and the reference tables, the decoders and the worked examples all pick it up. To add a worked example, add its code to `INS_EX` or `HOL_EX`; the explanation is generated.
+
+The 3D models are built from the same data: shape angles, inscribed circle, thickness, corner radius and clearance angle for inserts; approach angle, hand, shank and clamping for holders. `js/view3d.js` is a self-contained renderer (flat-shaded triangles with a depth buffer on a canvas), so the site still needs no download and works offline. Drag to rotate, scroll or pinch to zoom, or use the 3D / Top / Front / Side buttons; arrow keys and + / − work when the model has focus. Holder pockets, clamps and shank lengths are simplified for clarity. The "fits" cards come from `FITS` (holder styles for each insert shape) in `js/tooling.js`; tap a card to open it in the other decoder.
 
 Positions after the standard ones (chipbreakers, coolant options) are manufacturer-specific, so the decoders show them as a maker's code rather than guessing.
 
