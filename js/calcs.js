@@ -489,5 +489,7 @@ window.WR = window.WR || {};
   };
 
   WR.calcs = C;
+  // Shared with js/tooling.js and any other calculator files
+  WR.calcHelpers = { field, select, out, row, get, val, live, show, hint, esc, fmt, parseNum };
   WR.util.parseNum = parseNum;
 })(window.WR);

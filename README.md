@@ -20,6 +20,10 @@ A fast, searchable reference for machinists, fabricators, apprentices and worksh
 | Hardness & heat treatment | HRC / HV / HB / UTS, processes, tool steels, temper colours | — |
 | Sheet & wire gauges | MSG steel, galvanised, stainless, AWG, SWG | Bend allowance and deduction |
 | Torque | Metric 8.8 / 10.9 / 12.9 / A2-70, SAE Grade 2 / 5 / 8 (UNC and UNF) | Torque from thread, class and nut factor |
+| Carbide insert codes | Every position of the ISO 1832 code (shape, clearance, tolerance, type, size, thickness, corner radius, edge, hand, maker's chipbreaker), shape drawings, ISO material groups, ANSI inch codes, worked examples | Insert code decoder: metric or inch, with the equivalent code and matching holder |
+| Tool holder codes | Every position of the ISO 5608 holder code (clamping, insert shape, style and approach angle, clearance, hand, shank, length, insert size), approach-angle drawings, boring bars (ISO 6261), ANSI inch holders, worked examples | Holder and boring bar decoder, with the inserts it takes |
+
+The insert and holder decoders accept codes with or without spaces and dashes (`cnmg120408pm`, `CNMG 120408-PM`, `CNMG 432`, `S20S-SCLCR09`). While you type they explain the positions entered so far. Each position in the decoded code links to its full reference table. The worked-example tables are produced by the same decoders, so they always agree with them.
 
 Thread geometry, stress areas, Morse taper angles, AWG sizes and torque tables are **calculated** from the standard formulae in `js/data.js`, not typed in by hand, so they stay consistent.
 
@@ -48,6 +52,7 @@ index.html        page shell: header, search, hero, footer
 css/styles.css    all styling (colours are CSS variables at the top)
 js/data.js        all reference data and section definitions
 js/calcs.js       calculators
+js/tooling.js     carbide insert and tool holder sections, data and decoders
 js/app.js         view switching (hash routing), sidebar, search, print and copy
 ```
 
@@ -81,6 +86,7 @@ NOTE('A highlighted callout.')
 L('List title', ['Item one', 'Item <b>two</b>'])
 C('rpm')                                   // a calculator from js/calcs.js
 { t: 'code', title: 'Example', code: 'G21 G90\nM30' }
+{ t: 'html', id: 'my-figure', title: 'Drawing', html: '<h3>Drawing</h3><svg>…</svg>' }
 ```
 
 ### Add a section
@@ -114,7 +120,12 @@ C.mycalc = {
 };
 ```
 
-Then put `C('mycalc')` in a section's blocks. The helpers `field`, `select`, `val`, `row`, `fmt`, `hint` and `show` are defined at the top of `calcs.js`.
+Then put `C('mycalc')` in a section's blocks. The helpers `field`, `select`, `val`, `row`, `fmt`, `hint` and `show` are defined at the top of `calcs.js`, and other files can use them through `WR.calcHelpers` (as `js/tooling.js` does).
+
+### Insert and holder data
+All of it is in `js/tooling.js`: `SHAPE`, `CLEAR`, `TOL`, `TYPE`, `IC` (size code → inscribed circle per shape), `THICK`, `EDGE` and `HAND` for inserts; `CLAMP`, `STYLE` (approach angles), `LEN` and `BAR` for holders. Add a size or letter there, and the reference tables, the decoders and the worked examples all pick it up. To add a worked example, add its code to `INS_EX` or `HOL_EX`; the explanation is generated.
+
+Positions after the standard ones (chipbreakers, coolant options) are manufacturer-specific, so the decoders show them as a maker's code rather than guessing.
 
 ### Change preset data
 - Speeds: `WR.speeds` for turning and milling, `WR.drillSpeeds` for drilling (surface speed ranges in m/min, a feed factor `ff` and a peck factor `pk`), and `WR.drillDepth` for the deep-hole reductions. SFM is calculated.

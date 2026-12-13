@@ -34,8 +34,9 @@
   function blockHTML(b, sec) {
     switch (b.t) {
       case 'p': return `<p class="blk" data-kind="p">${b.html}</p>`;
+      case 'html': return `<div class="blk" data-kind="html"${b.id ? ` id="${b.id}"` : ''}>${b.html}</div>`;
       case 'note': return `<p class="blk callout" data-kind="note">${b.html}</p>`;
-      case 'list': return `<div class="blk" data-kind="list" id="${sec.id}-${b.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}"><h3>${esc(b.title)}</h3><ul>${b.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+      case 'list': return `<div class="blk" data-kind="list" id="${blockId(b, sec)}"><h3>${esc(b.title)}</h3><ul>${b.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
       case 'code': return `<figure class="blk code" data-kind="code" id="${sec.id}-code"><figcaption><h3>${esc(b.title)}</h3>${acts('<button type="button" class="btn sm" data-act="copycode">Copy</button>')}</figcaption><pre><code>${esc(b.code)}</code></pre></figure>`;
       case 'calc': {
         const c = WR.calcs[b.name];
@@ -54,8 +55,8 @@
     return '';
   }
   const blockTitle = b => (b.t === 'calc' ? WR.calcs[b.name].title : b.title);
-  const blockId = (b, sec) => (b.t === 'table' ? b.id : b.t === 'calc' ? 'calc-' + b.name : b.t === 'code' ? sec.id + '-code'
-    : b.t === 'list' ? `${sec.id}-${b.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : null);
+  const blockId = (b, sec) => (b.t === 'html' ? b.id || null : b.t === 'table' ? b.id : b.t === 'calc' ? 'calc-' + b.name : b.t === 'code' ? sec.id + '-code'
+    : b.t === 'list' ? b.id || `${sec.id}-${b.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : null);
 
   const host = $('#sections');
   host.innerHTML = S.map((s, i) => {
