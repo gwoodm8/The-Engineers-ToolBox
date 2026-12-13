@@ -1,4 +1,4 @@
-/* Workshop Reference: a small 3D viewer for the insert and holder decoders.
+/* The Engineer’s Toolbox: a small 3D viewer for the insert and holder decoders.
  *
  * No library needed: meshes are flat-shaded triangles drawn into a pixel
  * buffer with a depth buffer (so holes and overlapping parts draw correctly),

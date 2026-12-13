@@ -1,5 +1,5 @@
 /*
- * Workshop Reference: views, sidebar, search, print and copy.
+ * The Engineer’s Toolbox: views, sidebar, search, print and copy.
  *
  * The page shows one view at a time:
  *   #home            overview with a card for every section
@@ -17,7 +17,7 @@
   const norm = s => String(s).toLowerCase().replace(/×/g, 'x').replace(/(\d)\s*x\s*(\d)/g, '$1x$2')
     .replace(/[″"]/g, '').replace(/\s+/g, ' ');
   const isNum = c => typeof c === 'string' && /^[\s\d.,–\-−+/#≈≤≥°%:|]+$/.test(c) && /\d/.test(c);
-  const SITE = 'Workshop Reference';
+  const SITE = 'The Engineer’s Toolbox';
   const S = WR.sections;
 
   /* ---------- rendering ---------- */

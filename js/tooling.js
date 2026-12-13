@@ -1,5 +1,5 @@
 /*
- * Workshop Reference: carbide insert and tool holder identification.
+ * The Engineer’s Toolbox: carbide insert and tool holder identification.
  *
  * Adds two sections ("Carbide insert codes", "Tool holder codes") and two
  * decoders. Loaded after calcs.js (uses WR.calcHelpers) and before app.js.

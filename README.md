@@ -1,4 +1,6 @@
-# Workshop Reference
+# The Engineer’s Toolbox
+
+Live at **https://engineerstoolbox.au**
 
 A fast, searchable reference for machinists, fabricators, apprentices and workshop engineers. It is plain HTML, CSS and JavaScript, with no build step, no dependencies and no network requests, so it works offline once saved.
 
@@ -142,3 +144,31 @@ The data is compiled from widely published engineering practice (ISO, ANSI/ASME,
 ## Browser support
 
 Works in current Chrome, Edge, Firefox and Safari (including iPad and Android tablets). The page has no external requests and no cookies. Nothing is stored.
+
+## Hosting (engineerstoolbox.au)
+
+The site is plain static files, served by GitHub Pages from the `main` branch.
+
+- `CNAME` holds the custom domain (`engineerstoolbox.au`). Keep it in the repository root.
+- `.nojekyll` tells GitHub Pages to serve the files as they are, without a Jekyll build.
+
+Set-up (once):
+1. In the repository on GitHub, open **Settings → Pages**. Set **Source** to *Deploy from a branch*, then choose `main` and `/ (root)`. Private repositories need a paid GitHub plan for Pages; otherwise, make the repository public.
+2. Check that **Custom domain** shows `engineerstoolbox.au`.
+3. At your domain registrar, add these DNS records:
+
+   | Type | Name | Value |
+   |---|---|---|
+   | A | @ | 185.199.108.153 |
+   | A | @ | 185.199.109.153 |
+   | A | @ | 185.199.110.153 |
+   | A | @ | 185.199.111.153 |
+   | AAAA | @ | 2606:50c0:8000::153 |
+   | AAAA | @ | 2606:50c0:8001::153 |
+   | AAAA | @ | 2606:50c0:8002::153 |
+   | AAAA | @ | 2606:50c0:8003::153 |
+   | CNAME | www | gwoodm8.github.io |
+
+4. When the DNS check passes (minutes to a few hours), tick **Enforce HTTPS**.
+
+Every push to `main` then updates the live site within a minute or two.

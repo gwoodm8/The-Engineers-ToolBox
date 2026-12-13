@@ -1,5 +1,5 @@
 /*
- * Workshop Reference: calculators.
+ * The Engineer’s Toolbox: calculators.
  * Each calculator has a title, an HTML form and an init(root) function that
  * wires it up. Sections include one with { t: 'calc', name: '<key>' }.
  */
