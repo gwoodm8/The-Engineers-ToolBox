@@ -409,7 +409,8 @@ tr.flash td { animation: flash 2.4s ease-out; }
 @media print { .v3d, .fits { display: none; } }
 
 /* ---------- app home: saved, recent, tiles ---------- */
-.home-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 28px 4px 12px; }
+.home-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 28px 4px 12px; }
+.home-h h2 { flex: none; }
 .home-h h2 { font-size: 22px; }
 .home-h a, .home-h button { font: 600 14px var(--sans); color: var(--ink); text-decoration: underline !important; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; padding: 6px 0; text-decoration: none; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
