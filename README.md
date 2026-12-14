@@ -147,28 +147,18 @@ Works in current Chrome, Edge, Firefox and Safari (including iPad and Android ta
 
 ## Hosting (engineerstoolbox.au)
 
-The site is plain static files, served by GitHub Pages from the `main` branch.
+The site is plain static files, hosted on **Netlify** from the `main` branch of this repository (which can stay private).
 
-- `CNAME` holds the custom domain (`engineerstoolbox.au`). Keep it in the repository root.
-- `.nojekyll` tells GitHub Pages to serve the files as they are, without a Jekyll build.
+- Netlify project: `the-engineers-toolbox` (also reachable at https://the-engineers-toolbox.netlify.app).
+- Build settings: no build command; publish directory is the repository root.
+- Every push or merge to `main` deploys automatically within a minute or two.
+- HTTPS certificates are issued and renewed by Netlify.
 
-Set-up (once):
-1. In the repository on GitHub, open **Settings → Pages**. Set **Source** to *Deploy from a branch*, then choose `main` and `/ (root)`. Private repositories need a paid GitHub plan for Pages; otherwise, make the repository public.
-2. Check that **Custom domain** shows `engineerstoolbox.au`.
-3. At your domain registrar, add these DNS records:
+DNS (at Porkbun):
 
-   | Type | Name | Value |
-   |---|---|---|
-   | A | @ | 185.199.108.153 |
-   | A | @ | 185.199.109.153 |
-   | A | @ | 185.199.110.153 |
-   | A | @ | 185.199.111.153 |
-   | AAAA | @ | 2606:50c0:8000::153 |
-   | AAAA | @ | 2606:50c0:8001::153 |
-   | AAAA | @ | 2606:50c0:8002::153 |
-   | AAAA | @ | 2606:50c0:8003::153 |
-   | CNAME | www | gwoodm8.github.io |
+| Type | Host | Value |
+|---|---|---|
+| A | *(root)* | 75.2.60.5 |
+| CNAME | www | the-engineers-toolbox.netlify.app |
 
-4. When the DNS check passes (minutes to a few hours), tick **Enforce HTTPS**.
-
-Every push to `main` then updates the live site within a minute or two.
+The `CNAME` and `.nojekyll` files are only used by GitHub Pages. They do nothing on Netlify and can be ignored.
