@@ -403,12 +403,10 @@ window.WR = window.WR || {};
       ]
     },
     {
-      id: 'geometry', title: 'Geometry & trigonometry', keywords: 'trig triangle sine cosine tangent pythagoras circle chord arc bolt circle pcd sine bar hexagon countersink drill point',
-      summary: 'Triangle and circle formulae for the workshop, with solvers for right triangles, bolt-hole circles and sine bars.',
+      id: 'geometry', title: 'Geometry & trigonometry', keywords: 'trig triangle sine cosine tangent pythagoras circle chord arc hexagon octagon polygon countersink drill point sector volume',
+      summary: 'Triangle, circle and polygon formulae for the workshop. The right-angle triangle solver, PCD coordinates and sine bar each have their own section.',
       blocks: [
-        C('triangle'),
-        C('boltcircle'),
-        C('sinebar'),
+        { t: 'note', html: 'Calculators: <a href="#triangle">right-angle triangle solver</a>, <a href="#pcd">PCD bolt-hole coordinates</a> and <a href="#sinebar">sine bar</a>.' },
         T('geo-formulae', 'Workshop formulae', ['Item', 'Formula', 'Notes'], [
           ['Right triangle', 'sin A = opp ÷ hyp, cos A = adj ÷ hyp, tan A = opp ÷ adj', 'SOH CAH TOA'],
           ['Pythagoras', 'c² = a² + b²', 'c = hypotenuse'],
@@ -425,13 +423,67 @@ window.WR = window.WR || {};
           ['Square', 'across corners = 1.4142 × side', ''],
           ['Octagon', 'across corners = 1.0824 × across flats; area = 0.8284 × AF²', ''],
           ['Regular polygon on a circle', 'side = D × sin(180° ÷ n)', 'n = number of sides'],
-          ['Bolt circle hole', 'x = r × cos θ, y = r × sin θ', 'θ from +X, counter-clockwise'],
-          ['Sine bar', 'H = L × sin θ', 'L = roller centres'],
           ['Countersink depth', 'depth = (D − d) ÷ (2 × tan(α ÷ 2))', 'α = included angle; for 90°, depth = (D − d) ÷ 2'],
           ['Drill point length', '118°: 0.300 × D; 135°: 0.207 × D; 140°: 0.182 × D', 'Add to depth for full-diameter holes'],
           ['Cylinder volume', 'V = π × D² × L ÷ 4', ''],
           ['Cone volume', 'V = π × r² × h ÷ 3', '']
         ], { stack: true })
+      ]
+    },
+    {
+      id: 'triangle', title: 'Right-angle triangle solver', keywords: 'right angle triangle solver trig trigonometry sine cosine tangent sin cos tan pythagoras hypotenuse opposite adjacent soh cah toa angle',
+      summary: 'Enter any two values of a right-angle triangle to get the rest, with the formulae and a table of sine, cosine and tangent for common angles.',
+      blocks: [
+        C('triangle'),
+        T('tri-formulae', 'Which formula to use', ['You know', 'Find the rest'], [
+          ['a and b', 'c = √(a² + b²) · A = atan(a ÷ b) · B = 90° − A'],
+          ['a and c', 'b = √(c² − a²) · A = asin(a ÷ c)'],
+          ['b and c', 'a = √(c² − b²) · A = acos(b ÷ c)'],
+          ['a and A', 'c = a ÷ sin A · b = a ÷ tan A'],
+          ['b and A', 'c = b ÷ cos A · a = b × tan A'],
+          ['c and A', 'a = c × sin A · b = c × cos A']
+        ], { stack: true, note: 'a = side opposite angle A, b = side adjacent to A, c = hypotenuse (the longest side, opposite the right angle). SOH CAH TOA: sin = opp ÷ hyp, cos = adj ÷ hyp, tan = opp ÷ adj.' }),
+        T('tri-values', 'Sine, cosine and tangent of common angles', ['Angle', 'sin', 'cos', 'tan'],
+          [1, 2, 3, 5, 10, 15, 20, 25, 29, 30, 35, 40, 45, 50, 55, 59, 60, 65, 70, 75, 80, 85, 89].map(d => {
+            const r = d * Math.PI / 180;
+            return [d + '°', Math.sin(r).toFixed(5), Math.cos(r).toFixed(5), Math.tan(r).toFixed(5)];
+          }), { note: '29° and 59° are included for thread work (half of 58° and of 118°).' })
+      ]
+    },
+    {
+      id: 'pcd', title: 'PCD bolt-hole coordinates', keywords: 'pcd pitch circle diameter bolt circle bolt hole pattern coordinates x y holes equally spaced flange chord spacing',
+      summary: 'X and Y positions for holes equally spaced on a pitch circle (PCD), plus the straight-line distance between neighbouring holes.',
+      blocks: [
+        C('boltcircle'),
+        T('pcd-chord', 'Distance between neighbouring holes', ['Holes', 'Angle apart', 'Chord factor', 'On 100 mm PCD'],
+          [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 18, 20, 24].map(n => {
+            const k = Math.sin(Math.PI / n);
+            return [String(n), (360 / n).toFixed(n === 7 ? 3 : 2).replace(/\.?0+$/, '') + '°', k.toFixed(5), (100 * k).toFixed(3) + ' mm'];
+          }), { note: 'Chord (straight-line hole spacing) = PCD × chord factor. Use it to check a drilled pattern with calipers: measure across two neighbouring holes, edge to edge, and add one hole diameter.' }),
+        T('pcd-formulae', 'Formulae', ['Item', 'Formula', 'Notes'], [
+          ['Hole position', 'x = r × cos θ, y = r × sin θ', 'r = PCD ÷ 2; θ from +X, counter-clockwise'],
+          ['Angle of hole k', 'θ = start angle + k × 360° ÷ n', 'k = 0, 1, 2 … n − 1'],
+          ['Chord between neighbours', 'c = PCD × sin(180° ÷ n)', ''],
+          ['PCD from a measured chord', 'PCD = c ÷ sin(180° ÷ n)', 'Measuring an existing flange']
+        ], { stack: true })
+      ]
+    },
+    {
+      id: 'sinebar', title: 'Sine bar', keywords: 'sine bar sine plate gauge block slip gauge stack height angle setting inspection 100 mm 200 mm 5 inch 10 inch',
+      summary: 'Gauge-block stack height for setting an angle with a sine bar or sine plate, or the angle from a stack you already have.',
+      blocks: [
+        C('sinebar'),
+        T('sinebar-heights', 'Gauge-block heights for common angles', ['Angle', '100 mm bar', '200 mm bar', '5 in bar', '10 in bar'],
+          [0.5, 1, 2, 3, 5, 7, 7.5, 10, 12, 15, 20, 25, 29, 30, 35, 40, 45].map(d => {
+            const k = Math.sin(d * Math.PI / 180);
+            return [d + '°', (100 * k).toFixed(3), (200 * k).toFixed(3), (5 * k).toFixed(4), (10 * k).toFixed(4)];
+          }), { note: 'Heights in mm for metric bars and inches for inch bars. H = L × sin θ, where L is the distance between roller centres.' }),
+        { t: 'list', title: 'Using a sine bar', items: [
+          'Wring the stack under one roller only; the other roller sits on the surface plate.',
+          'Check the bar with a dial indicator along the top face: no movement means the angle is right.',
+          'Above about 45° small errors in the stack give large angle errors. Set the complementary angle (90° − θ) and work off the other face instead.',
+          'Account for the bar’s own length tolerance if the work needs better than a minute of arc.'
+        ] }
       ]
     },
     {
