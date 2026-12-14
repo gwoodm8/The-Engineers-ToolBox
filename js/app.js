@@ -128,8 +128,29 @@
   let recent = readList('tb-recent');
 
   const tile = (it, desc = it.desc) => `<a class="tile" href="#${it.id}"><span class="ico">${icon(it.icon)}</span><b>${esc(it.title)}</b><span>${esc(desc)}</span></a>`;
-  $('#cards').innerHTML = S.map(s => tile(ITEMS[s.id])).join('');
-  $('#cards').classList.add('compact');
+  $('#cards').innerHTML = S.map(s => `<a href="#${s.id}"><span class="ico">${icon(s.id, 20)}</span><span>${esc(s.title)}</span><svg class="arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`).join('');
+  $('#secCount').textContent = `${S.length} sections · tables, charts and calculators`;
+
+  /* ---------- home: tap drill tile (values come from the tap drill tables) ---------- */
+  const TAPS = [['M6', 'tap-mc', 'M6 ×'], ['M8', 'tap-mc', 'M8 ×'], ['M10', 'tap-mc', 'M10 ×'], ['M12', 'tap-mc', 'M12 ×'], ['1/4-20', 'tap-unc', '1/4-20'], ['3/8-16', 'tap-unc', '3/8-16']];
+  const tapRow = ([, id, pre]) => tables[id] && tables[id].rows.find(r => String(r[0]).startsWith(pre));
+  function showTap(i) {
+    const t = TAPS[i], r = tapRow(t);
+    if (!r) return;
+    if (t[1] === 'tap-mc') {
+      $('#tapName').textContent = `${r[0]} coarse · 75 % thread`;
+      $('#tapBig').innerHTML = `${esc(r[1])}<small> mm</small>`;
+      $('#tapMore').textContent = `${r[2]} in · clearance hole (medium) ${String(r[3]).split(' / ')[1]} mm`;
+    } else {
+      $('#tapName').textContent = `${r[0]} · 75 % thread`;
+      $('#tapBig').innerHTML = `${esc(r[1])}<small> drill</small>`;
+      $('#tapMore').textContent = `${r[2]} in · metric alternative ${r[3]} mm`;
+    }
+    $$('button', $('#tapChips')).forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+  }
+  $('#tapChips').innerHTML = TAPS.map((t, i) => `<button type="button" data-tap="${i}" aria-pressed="false">${t[0]}</button>`).join('');
+  $('#tapChips').addEventListener('click', e => { const b = e.target.closest('[data-tap]'); if (b) showTap(+b.dataset.tap); });
+  showTap(2);
   $('#calcList').innerHTML = Object.values(ITEMS).filter(it => it.sub === 'Calculator').map(it => tile(it, 'In ' + it.desc)).join('');
 
   function renderSaved() {

@@ -35,7 +35,7 @@ It's a single HTML file that shows **one view at a time**, not one long scrollin
 
 It's laid out like a phone app. An app bar with four tabs, **Home**, **Search**, **Calcs** and **Saved**, sits along the bottom of the screen on phones and in the header on wider screens (900 px and up).
 
-- **Home** (`#home`): your saved items and recently opened sections and calculators, a short intro, then a tile for every section. On phones, Saved and Recent come first.
+- **Home** (`#home`): a big headline and "bento" tiles that give answers straight away (a tap drill tile you can switch between sizes, spindle speed, sine bar and the insert decoder), then your saved and recent items and a list of every section. On phones, Saved and Recent come first. The tap drill tile reads its numbers from the tap drill tables, so it always matches them.
 - **Search** (`#search`): focuses the search box and shows example searches.
 - **Calcs** (`#calcs`): every calculator and decoder, each linking to where it lives.
 - **Saved** (`#saved`): sections and calculators you've starred. Every section header has a **Save** button and every calculator a ☆ button. Saved and Recent are kept in the browser on that device (`localStorage`), never sent anywhere.
@@ -49,7 +49,7 @@ Navigation uses the URL hash, so the browser's Back and Forward buttons work and
 - **Print:** **Print section** prints the section you're viewing, without menus, buttons or calculators. Each table also has its own **Print** button. Choose *Save as PDF* in the print dialog to download it.
 - **Copy CSV:** copies a table to the clipboard so you can paste it into a spreadsheet.
 - **Inputs:** calculators accept decimals and fractions (`0.375`, `3/8`, `1-1/4`).
-- **Theme:** "Safety orange", dark by default. It switches to light when the device is set to light mode. To force one, add `data-theme="dark"` or `data-theme="light"` to the `<html>` tag.
+- **Theme:** "Studio": off-white, black and lime, with the Inter and Inter Tight fonts (stored in `fonts/`, so nothing loads from Google). Light by default; it switches to dark when the device is in dark mode. To force one, add `data-theme="dark"` or `data-theme="light"` to the `<html>` tag.
 - **Hosting:** double-click `index.html`, or put the folder on any static host (GitHub Pages, Netlify, an internal web server, a USB stick). It makes no network requests to other sites. Offline caching and install only work when it's served over HTTPS (or `localhost`), not from a double-clicked file.
 
 ## Files
@@ -64,12 +64,13 @@ js/tooling.js     carbide insert and tool holder sections, data and decoders
 js/app.js         view switching (hash routing), app bar, saved and recent, search, print, copy, install
 sw.js             offline cache (service worker)
 manifest.webmanifest, icons/   install details and home-screen icons
+fonts/            Inter and Inter Tight (latin, variable weight; SIL Open Font License)
 ```
 
 ## Customising
 
 ### Change the look
-Edit the variables at the top of `css/styles.css`. For example, `--acc` is the accent colour. There are two sets: dark (the default) and light.
+Edit the variables at the top of `css/styles.css`. `--acc` is the accent for text and lines, `--acc-fill` the lime used for filled buttons and tiles. There are two sets: light (the default) and dark.
 
 ### Edit or add a table
 Each section in `WR.sections` (in `js/data.js`) holds a list of blocks. A table looks like this:
