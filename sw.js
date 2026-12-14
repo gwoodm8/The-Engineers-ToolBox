@@ -3,9 +3,10 @@
  * the network in the background, so the site works with no signal and picks
  * up changes on the next visit. Bump VERSION to drop old caches.
  */
-const VERSION = 'tb-v1';
+const VERSION = 'tb-v2';
 const CORE = [
   './', 'css/styles.css', 'js/data.js', 'js/calcs.js', 'js/view3d.js', 'js/tooling.js', 'js/app.js',
+  'fonts/inter-latin.woff2', 'fonts/inter-tight-latin.woff2',
   'favicon.svg', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'
 ];
 

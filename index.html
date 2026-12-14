@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Engineer’s Toolbox</title>
-<meta name="claude:search" content="A searchable digital reference for machinists and fabricators: unit conversions, drill and tap drill charts, thread data, speeds and feeds, tapers, keyways, material weights, hardness, sheet gauges, G-code, bolt torque, and ISO carbide insert and tool holder code decoders. Dark app-style layout in safety orange with a bottom tab bar on phones (Home, Search, Calculators, Saved), starred favourites and recently used tools, works offline and installs to the home screen, a search that lists matching table rows and jumps to them, and built-in calculators for RPM, feeds, tap drills, triangles, bolt circles, weights, bends and torque. Like a pocket machinist's handbook or shop reference chart.">
+<meta name="claude:search" content="A searchable digital reference for machinists and fabricators: unit conversions, drill and tap drill charts, thread data, speeds and feeds, tapers, keyways, material weights, hardness, sheet gauges, G-code, bolt torque, and ISO carbide insert and tool holder code decoders. Light, modern "bento" layout in off-white, black and lime, with big rounded tiles that show live answers, and a bottom tab bar on phones (Home, Search, Calculators, Saved), starred favourites and recently used tools, works offline and installs to the home screen, a search that lists matching table rows and jumps to them, and built-in calculators for RPM, feeds, tap drills, triangles, bolt circles, weights, bends and torque. Like a pocket machinist's handbook or shop reference chart.">
 <meta name="description" content="The Engineer’s Toolbox: a fast, searchable workshop reference for machinists, fabricators and apprentices: tables and calculators for threads, drills, speeds and feeds, tapers, materials and more.">
-<meta name="theme-color" content="#181818">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,7 +28,7 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
-  <a class="brand" href="#home"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>The Engineer’s Toolbox</a>
+  <a class="brand" href="#home"><span class="logo"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="3.2"/></svg></span>The Engineer’s Toolbox</a>
   <nav class="appnav" aria-label="Main">
     <a href="#home" data-nav="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Home</a>
     <a href="#search" data-nav="search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Search</a>
@@ -43,39 +45,45 @@
 <div class="layout">
   <main id="main">
     <div class="view" id="home" data-title="Home">
-    <section class="hero">
-      <div class="hero-txt">
-        <h1>The Engineer’s Toolbox</h1>
-        <p>Threads, drills, speeds, tapers, materials and fasteners in one searchable toolbox, with calculators for the sums you do at the machine.</p>
-        <p class="try">Try:
-          <button type="button" class="chip" data-q="M10">M10</button>
-          <button type="button" class="chip" data-q="1/4-20">1/4-20</button>
-          <button type="button" class="chip" data-q="stainless">stainless</button>
-          <button type="button" class="chip" data-q="G83">G83</button>
-          <button type="button" class="chip" data-q="MT3">MT3</button>
-        </p>
-      </div>
-      <svg class="hero-art" viewBox="0 50 400 170" role="img" aria-label="Drawing of a 60 degree thread profile with pitch and depth marked">
-        <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v8" stroke="currentColor" stroke-width="1.2" opacity=".35"/></pattern></defs>
-        <path class="metal" d="M0 150 L20 150 L45 106.7 L55 106.7 L80 150 L100 150 L125 106.7 L135 106.7 L160 150 L180 150 L205 106.7 L215 106.7 L240 150 L260 150 L285 106.7 L295 106.7 L320 150 L340 150 L365 106.7 L375 106.7 L400 150 L400 220 L0 220 Z" fill="url(#hatch)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M0 128.3 H400" class="pd" stroke-dasharray="6 5"/>
-        <text x="392" y="190" text-anchor="end" class="lbl">pitch Ø (dashed)</text>
-        <path d="M50 72 V100 M130 72 V100 M50 80 H130" class="dim"/>
-        <path d="M50 80 l8 -4 v8 z M130 80 l-8 -4 v8 z" class="acc-fill"/>
-        <text x="90" y="68" text-anchor="middle" class="lbl acc">P</text>
-        <path d="M215 106.7 L188 60 M285 106.7 L312 60" class="dim" stroke-dasharray="3 4"/>
-        <path d="M205 89.4 A90 90 0 0 1 295 89.4" class="dim"/>
-        <text x="250" y="68" text-anchor="middle" class="lbl acc">60°</text>
-        <path d="M135 106.7 H160 M160 150 H180 M172 106.7 V150" class="dim"/>
-        <text x="176" y="100" class="lbl">h</text>
-      </svg>
-      <p class="disclaimer"><b>For guidance only.</b> Values are approximate starting points. Verify against current standards and manufacturer data before you rely on them.</p>
+    <section class="intro">
+      <h1>Every number you need at the machine.</h1>
+      <p>Threads, drills, speeds and feeds, tapers, materials and tooling codes. Searchable, works offline, and free.</p>
     </section>
+
+    <div class="bento">
+      <article class="b b-dark b-tap" aria-labelledby="tap-h">
+        <div class="b-head"><h2 id="tap-h">Tap drill</h2><a href="#tap-drills">Charts</a></div>
+        <div class="tapchips" role="group" aria-label="Thread size" id="tapChips"></div>
+        <div class="b-ans" aria-live="polite">
+          <p id="tapName"></p>
+          <p class="b-big" id="tapBig"></p>
+          <p id="tapMore"></p>
+        </div>
+      </article>
+      <a class="b" href="#calc-rpm">
+        <div class="b-head"><h2>Spindle speed</h2><span class="b-go" aria-hidden="true">↗</span></div>
+        <p>Ø 12 mm · 120 m/min</p>
+        <p class="b-num">3,183<small> rpm</small></p>
+      </a>
+      <a class="b b-lime" href="#calc-sinebar">
+        <div class="b-head"><h2>Sine bar</h2><span class="b-go" aria-hidden="true">↗</span></div>
+        <p>100 mm bar · 15°</p>
+        <p class="b-num">25.882<small> mm</small></p>
+      </a>
+      <button type="button" class="b b-wide" data-load="insertcode" data-code="CNMG 120408">
+        <span class="b-head"><span class="h2">Insert decoder</span><span class="b-tag">CNMG 120408 · ISO 1832</span></span>
+        <span class="codecells">
+          <span><b>C</b>80° rhombic</span><span><b>N</b>0° clearance</span><span><b>M</b>tolerance</span><span><b>G</b>hole + chip</span><span><b>12</b>12 mm edge</span><span><b>04</b>4.76 thick</span><span><b>08</b>0.8 radius</span>
+        </span>
+      </button>
+    </div>
+    <p class="disclaimer"><b>For guidance only.</b> Values are approximate starting points. Verify against current standards and manufacturer data before you rely on them.</p>
+
     <div class="install" id="install" hidden></div>
     <div id="homeSaved"></div>
     <div id="homeRecent"></div>
-    <div class="home-h"><h2>All sections</h2></div>
-    <nav class="tiles" id="cards" aria-label="All sections"></nav>
+    <div class="home-h big"><h2>Reference</h2><p id="secCount"></p></div>
+    <nav class="reflist" id="cards" aria-label="All sections"></nav>
     </div>
 
     <section class="view results" id="results" hidden aria-labelledby="results-h">
