@@ -1,8 +1,12 @@
 /*
  * The Engineer’s Toolbox: views, sidebar, search, print and copy.
  *
- * The page shows one view at a time:
- *   #home            overview with a card for every section
+ * The page shows one view at a time, picked from the app bar (header tabs on
+ * desktop, a bottom bar on phones):
+ *   #home            saved and recent tools, and a tile for every section
+ *   #search          the search view (also shown while typing)
+ *   #calcs           every calculator and decoder
+ *   #saved           starred sections and calculators (kept in localStorage)
  *   #<section-id>    one reference section (e.g. #tap-drills)
  *   #<table-id>      the section holding that table, scrolled to it (e.g. #tap-unc)
  * Typing in the search box shows a results view; picking a result opens the
@@ -29,6 +33,8 @@
   };
   const cellText = c => (Array.isArray(c) ? c.join(' ') : c && typeof c === 'object' ? c.t : String(c));
   const numCell = c => isNum(Array.isArray(c) ? c[0] : c);
+  const STAR = '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+  const starBtn = (id, title, label = '') => `<button type="button" class="star" data-save="${id}" aria-pressed="false" aria-label="Save ${esc(title)}" title="Save to your home screen">${STAR}${label ? `<span>${label}</span>` : ''}</button>`;
   const acts = (extra = '') => `<span class="acts">${extra}<button type="button" class="btn sm" data-act="print">Print</button></span>`;
 
   function blockHTML(b, sec) {
@@ -40,7 +46,7 @@
       case 'code': return `<figure class="blk code" data-kind="code" id="${sec.id}-code"><figcaption><h3>${esc(b.title)}</h3>${acts('<button type="button" class="btn sm" data-act="copycode">Copy</button>')}</figcaption><pre><code>${esc(b.code)}</code></pre></figure>`;
       case 'calc': {
         const c = WR.calcs[b.name];
-        return `<div class="blk calc" data-kind="calc" data-calc="${b.name}" id="calc-${b.name}"><h3>${esc(c.title)}</h3>${c.html}</div>`;
+        return `<div class="blk calc" data-kind="calc" data-calc="${b.name}" id="calc-${b.name}"><div class="calc-h"><h3>${esc(c.title)}</h3>${starBtn('calc-' + b.name, c.title)}</div>${c.html}</div>`;
       }
       case 'table': {
         tables[b.id] = b;
@@ -66,7 +72,7 @@
     <section class="sec view" id="${s.id}" data-title="${esc(s.title)}" aria-labelledby="h-${s.id}" hidden>
       <header class="sec-h">
         <div><p class="crumb"><a href="#home">Home</a> / Section ${i + 1} of ${S.length}</p><h2 id="h-${s.id}">${esc(s.title)}</h2></div>
-        <button type="button" class="btn" data-act="print-sec">Print section</button>
+        <span class="sec-btns">${starBtn(s.id, s.title, 'Save')}<button type="button" class="btn" data-act="print-sec">Print section</button></span>
       </header>
       <p class="lede">${s.summary}</p>
       ${jumps.length > 2 ? `<nav class="jump" aria-label="On this page">${jumps.join('')}</nav>` : ''}
@@ -83,45 +89,103 @@
     catch (e) { console.error('Calculator failed:', el.dataset.calc, e); }
   }
 
-  /* ---------- sidebar ---------- */
-  const toc = $('#toc');
-  toc.innerHTML = `<a class="home-link" href="#home" data-view="home">Home</a><p class="toc-h">Sections</p><ol>${
-    S.map(s => `<li><a href="#${s.id}" data-view="${s.id}">${esc(s.title)}</a></li>`).join('')}</ol>`;
-  $('#cards').innerHTML = S.map(s => `<a href="#${s.id}"><b>${esc(s.title)}</b><span>${s.summary}</span></a>`).join('');
+  /* ---------- icons, saved and recent ---------- */
+  const ICON_PATHS = {
+    units: '<path d="M3 8h18v8H3z"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',
+    drills: '<path d="M9 3h6v5l-1 2v8l-2 3-2-3v-8l-1-2z"/><path d="M10 13l4-2M10 17l4-2"/>',
+    'tap-drills': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5" stroke-dasharray="2.5 2"/>',
+    threads: '<path d="M7 3v18M17 3v18"/><path d="M7 6l10 3M7 10l10 3M7 14l10 3"/>',
+    speeds: '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4.5-5"/><circle cx="12" cy="16" r="1.4"/>',
+    geometry: '<path d="M4 20h16L4 6z"/><path d="M4 16h4v4"/>',
+    keys: '<circle cx="12" cy="12" r="8"/><path d="M10 4.3V8h4V4.3"/>',
+    materials: '<path d="M3 15l5-6h13l-5 6z"/><path d="M3 15v4h13v-4M16 19l5-6v-4"/>',
+    tapers: '<path d="M3 8l18 2.5v3L3 16z"/>',
+    coolants: '<path d="M12 3c3 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-6.5 6-11z"/>',
+    gcode: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/>',
+    hardness: '<path d="M12 3v9"/><path d="M8 9l4 5 4-5"/><path d="M4 20h16M6 16h12"/>',
+    gauges: '<path d="M3 7h18M3 12h18M3 17h18"/><path d="M8 4v6M16 9v6M11 14v6"/>',
+    torque: '<path d="M4 20l9-9"/><path d="M13 11a4 4 0 1 0 0-.1"/><circle cx="16" cy="8" r="1.4"/>',
+    inserts: '<path d="M12 3l8 9-8 9-8-9z"/><circle cx="12" cy="12" r="2.5"/>',
+    holders: '<path d="M3 14h12l3-4h3v6h-5l-2 2H3z"/>'
+  };
+  const icon = (id, size = 24) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[id] || ICON_PATHS.units}</svg>`;
+  const plain = h => String(h).replace(/<[^>]+>/g, '');
 
-  const menuBtn = $('#menuBtn');
-  const desktop = matchMedia('(min-width: 960px)');
-  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
-  const syncMenu = () => menuBtn.setAttribute('aria-expanded', String(desktop.matches
-    ? !document.body.classList.contains('nav-collapsed') : document.body.classList.contains('nav-open')));
-  if (store.get('wr-nav-collapsed') === '1') document.body.classList.add('nav-collapsed');
-  menuBtn.addEventListener('click', () => {
-    if (desktop.matches) {
-      const c = document.body.classList.toggle('nav-collapsed');
-      store.set('wr-nav-collapsed', c ? '1' : '0');
-    } else {
-      document.body.classList.toggle('nav-open');
-    }
-    syncMenu();
+  // Everything that can be saved or appears in Recent: sections and calculators
+  const ITEMS = {};
+  S.forEach(s => {
+    ITEMS[s.id] = { id: s.id, title: s.title, sub: 'Section', desc: plain(s.summary), icon: s.id };
+    s.blocks.filter(b => b.t === 'calc').forEach(b => {
+      ITEMS['calc-' + b.name] = { id: 'calc-' + b.name, title: WR.calcs[b.name].title, sub: 'Calculator', desc: s.title, icon: s.id };
+    });
   });
-  const closeMobileNav = () => { document.body.classList.remove('nav-open'); syncMenu(); };
-  $('#scrim').addEventListener('click', closeMobileNav);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('nav-open')) closeMobileNav(); });
-  desktop.addEventListener('change', () => { document.body.classList.remove('nav-open'); syncMenu(); });
-  syncMenu();
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
+  const readList = k => { try { return (JSON.parse(store.get(k)) || []).filter(id => ITEMS[id]); } catch (e) { return []; } };
+  let saved = readList('tb-saved');
+  let recent = readList('tb-recent');
+
+  const tile = (it, desc = it.desc) => `<a class="tile" href="#${it.id}"><span class="ico">${icon(it.icon)}</span><b>${esc(it.title)}</b><span>${esc(desc)}</span></a>`;
+  $('#cards').innerHTML = S.map(s => tile(ITEMS[s.id])).join('');
+  $('#cards').classList.add('compact');
+  $('#calcList').innerHTML = Object.values(ITEMS).filter(it => it.sub === 'Calculator').map(it => tile(it, 'In ' + it.desc)).join('');
+
+  function renderSaved() {
+    const tiles = saved.map(id => tile(ITEMS[id], ITEMS[id].sub === 'Calculator' ? 'Calculator · ' + ITEMS[id].desc : ITEMS[id].desc)).join('');
+    const empty = `<p class="empty">Nothing saved yet. Tap ${STAR} on any section or calculator to keep it here.</p>`;
+    $('#savedList').innerHTML = saved.length ? `<div class="tiles">${tiles}</div>` : empty;
+    $('#homeSaved').innerHTML = saved.length
+      ? `<div class="home-h"><h2>Saved</h2><a href="#saved">See all</a></div><div class="tiles compact">${saved.slice(0, 6).map(id => tile(ITEMS[id])).join('')}</div>`
+      : '';
+    $$('[data-save]').forEach(b => {
+      const on = saved.includes(b.dataset.save);
+      b.setAttribute('aria-pressed', String(on));
+      const lbl = $('span', b); if (lbl) lbl.textContent = on ? 'Saved' : 'Save';
+    });
+  }
+  function renderRecent() {
+    $('#homeRecent').innerHTML = recent.length
+      ? `<div class="home-h"><h2>Recent</h2><button type="button" data-act="clear-recent">Clear</button></div><ul class="recent">${recent.map(id => {
+        const it = ITEMS[id];
+        return `<li><a href="#${id}">${icon(it.icon, 20)}<span>${esc(it.title)}</span><small>${it.sub === 'Calculator' ? 'Calculator' : ''}</small></a></li>`;
+      }).join('')}</ul>`
+      : '';
+  }
+  function addRecent(id) {
+    if (!ITEMS[id]) return;
+    recent = [id, ...recent.filter(x => x !== id)].slice(0, 5);
+    store.set('tb-recent', JSON.stringify(recent));
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-save]');
+    if (b) {
+      const id = b.dataset.save, on = !saved.includes(id);
+      saved = on ? [...saved, id] : saved.filter(x => x !== id);
+      store.set('tb-saved', JSON.stringify(saved));
+      renderSaved();
+      toast(on ? `Saved “${ITEMS[id].title}” to your home screen` : 'Removed from Saved');
+      return;
+    }
+    if (e.target.closest('[data-act="clear-recent"]')) { recent = []; store.set('tb-recent', '[]'); renderRecent(); }
+  });
 
   /* ---------- views and routing ---------- */
   const q = $('#q');
   const views = $$('.view');
   let pendingRow = null; // { table, row } to highlight after navigating from a search result
 
+  const NAV_FOR = { home: 'home', results: 'search', calcs: 'calcs', saved: 'saved' };
   function showView(id) {
     views.forEach(v => { v.hidden = v.id !== id; });
-    $$('a[data-view]', toc).forEach(a => {
-      const on = a.dataset.view === id;
+    const nav = NAV_FOR[id] || 'home';
+    $$('[data-nav]').forEach(a => {
+      const on = a.dataset.nav === nav;
       a.classList.toggle('on', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    if (id === 'home') { renderSaved(); renderRecent(); }
+    $('#searchIntro').hidden = !(id === 'results' && !q.value.trim());
+    $('#status').hidden = !$('#searchIntro').hidden;
+    if (id === 'results' && !q.value.trim()) { resultList.innerHTML = ''; none.hidden = true; }
     const v = document.getElementById(id);
     document.title = id === 'home' ? SITE : id === 'results' ? `Search · ${SITE}` : `${v.dataset.title} · ${SITE}`;
   }
@@ -130,11 +194,13 @@
     const hash = decodeURIComponent(location.hash.slice(1));
     let view = 'home', target = null;
     const el = hash && document.getElementById(hash);
-    if (el && el.classList.contains('sec')) view = hash;
+    if (hash === 'search') view = 'results';
+    else if (el && el.classList.contains('view') && el.id !== 'results') view = hash;
     else if (el && el.closest('.sec')) { view = el.closest('.sec').id; target = el; }
     if (q.value) { q.value = ''; updateClear(); }
     showView(view);
-    closeMobileNav();
+    addRecent(target && target.classList.contains('calc') ? target.id : el && el.classList.contains('sec') ? view : null);
+    if (view === 'results') { window.scrollTo(0, 0); q.focus({ preventScroll: true }); return; }
     if (pendingRow) {
       const tr = $$('tbody tr', document.getElementById(pendingRow.table))[pendingRow.row];
       pendingRow = null;
@@ -211,13 +277,14 @@
   function renderResults() {
     const ts = tests(q.value);
     updateClear();
-    if (!ts.length) { // back to wherever the user was
-      if (!document.getElementById('results').hidden) showView(lastView);
+    if (!ts.length) { // the Search tab keeps its intro; otherwise go back to wherever the user was
+      if (!document.getElementById('results').hidden) showView(location.hash === '#search' ? 'results' : lastView);
       return;
     }
     const current = views.find(v => !v.hidden);
     if (current && current.id !== 'results') lastView = current.id;
     showView('results');
+    $('#searchIntro').hidden = true; status.hidden = false;
     const hits = findHits(ts);
     let rowCount = 0;
     resultList.innerHTML = hits.map(({ X, parts }) => {
@@ -254,6 +321,8 @@
     if (a && location.hash === a.getAttribute('href')) { e.preventDefault(); route(); }
   });
 
+  // Search tab: focus inside the tap itself, so phones open the keyboard
+  $$('[data-nav="search"]').forEach(a => a.addEventListener('click', () => q.focus()));
   let timer;
   q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(renderResults, 120); });
   q.addEventListener('keydown', e => {
@@ -313,5 +382,31 @@
     else if (act === 'print-sec') { const sec = btn.closest('section'); printEl(sec, $('h2', sec).textContent); }
   });
 
+  /* ---------- offline and install ---------- */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline cache unavailable:', e));
+  }
+  const inst = $('#install');
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const dismissed = () => store.get('tb-install-dismissed') === '1';
+  const showInstall = html => { inst.innerHTML = `${html}<button type="button" class="btn ghost" data-act="install-no">Not now</button>`; inst.hidden = false; };
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferred = e;
+    if (!dismissed()) showInstall('<p><b>Install the Toolbox app.</b> Opens from your home screen and works offline in the workshop.</p><button type="button" class="btn" data-act="install">Install</button>');
+  });
+  if (!standalone && !dismissed() && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    showInstall('<p><b>Add the Toolbox to your home screen.</b> In Safari, tap Share, then “Add to Home Screen”. It works offline.</p>');
+  }
+  inst.addEventListener('click', async e => {
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    if (a.dataset.act === 'install' && deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; }
+    else store.set('tb-install-dismissed', '1');
+    inst.hidden = true;
+  });
+  window.addEventListener('appinstalled', () => { inst.hidden = true; });
+
+  // Each view starts at the top; the browser must not restore an old scroll position on reload
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   route();
 }

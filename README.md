@@ -33,30 +33,37 @@ Thread geometry, stress areas, Morse taper angles, AWG sizes and torque tables a
 
 It's a single HTML file that shows **one view at a time**, not one long scrolling page:
 
-- **Home** (`#home`): an overview, with a card for every section.
+It's laid out like a phone app. An app bar with four tabs, **Home**, **Search**, **Calcs** and **Saved**, sits along the bottom of the screen on phones and in the header on wider screens (900 px and up).
+
+- **Home** (`#home`): your saved items and recently opened sections and calculators, a short intro, then a tile for every section. On phones, Saved and Recent come first.
+- **Search** (`#search`): focuses the search box and shows example searches.
+- **Calcs** (`#calcs`): every calculator and decoder, each linking to where it lives.
+- **Saved** (`#saved`): sections and calculators you've starred. Every section header has a **Save** button and every calculator a ☆ button. Saved and Recent are kept in the browser on that device (`localStorage`), never sent anywhere.
 - **A section** (`#tap-drills`, `#speeds` …): only that section's tables and calculators, with an "On this page" row of shortcuts at the top and Previous / Next links at the bottom.
 - **Search results**: appears while you type in the search box.
 
 Navigation uses the URL hash, so the browser's Back and Forward buttons work and every view can be bookmarked or shared. A table id opens its section scrolled to that table, e.g. `index.html#tap-unc`.
 
-- **Sidebar:** on desktop (960 px and wider) it sits on the left. The ☰ button collapses or expands it, and the browser remembers your choice. On phones and tablets in portrait it's hidden; ☰ slides it in, and it closes when you pick a section, tap outside it or press Esc.
+- **Install and offline:** the site is an installable web app (`manifest.webmanifest`, icons in `icons/`). Android and desktop Chrome show an **Install** card on Home; on iPhone it explains Share → Add to Home Screen. `sw.js` caches every file, so once opened the site works with no signal. Files load from the cache first and refresh in the background, so after a deploy people see the change on their next visit. If you rename or add a JS or CSS file, add it to `CORE` in `sw.js` and bump `VERSION`.
 - **Search:** type in the top bar, or press `/`. The results list each matching table row grouped by section and table, e.g. `M8`, `1/4-20`, `G83` or `MT3`. Pick a row to open its section with that row highlighted, or press Enter to open the first result. `M8` won't match `M80`, and `M8 x 1.25` matches `M8 × 1.25`. Clearing the search returns you to where you were.
 - **Print:** **Print section** prints the section you're viewing, without menus, buttons or calculators. Each table also has its own **Print** button. Choose *Save as PDF* in the print dialog to download it.
 - **Copy CSV:** copies a table to the clipboard so you can paste it into a spreadsheet.
 - **Inputs:** calculators accept decimals and fractions (`0.375`, `3/8`, `1-1/4`).
-- **Theme:** dark by default. It switches to light when the device is set to light mode. To force one, add `data-theme="dark"` or `data-theme="light"` to the `<html>` tag.
-- **Hosting:** double-click `index.html`, or put the folder on any static host (GitHub Pages, Netlify, an internal web server, a USB stick). It makes no network requests.
+- **Theme:** "Safety orange", dark by default. It switches to light when the device is set to light mode. To force one, add `data-theme="dark"` or `data-theme="light"` to the `<html>` tag.
+- **Hosting:** double-click `index.html`, or put the folder on any static host (GitHub Pages, Netlify, an internal web server, a USB stick). It makes no network requests to other sites. Offline caching and install only work when it's served over HTTPS (or `localhost`), not from a double-clicked file.
 
 ## Files
 
 ```
-index.html        page shell: header, search, hero, footer
+index.html        page shell: header and app bar, search, home, Calcs and Saved views, footer
 css/styles.css    all styling (colours are CSS variables at the top)
 js/data.js        all reference data and section definitions
 js/calcs.js       calculators
 js/view3d.js      small 3D viewer for the insert and holder models (no library)
 js/tooling.js     carbide insert and tool holder sections, data and decoders
-js/app.js         view switching (hash routing), sidebar, search, print and copy
+js/app.js         view switching (hash routing), app bar, saved and recent, search, print, copy, install
+sw.js             offline cache (service worker)
+manifest.webmanifest, icons/   install details and home-screen icons
 ```
 
 ## Customising
@@ -104,7 +111,7 @@ C('rpm')                                   // a calculator from js/calcs.js
 }
 ```
 
-The sidebar link, home-page card, Previous / Next links, "On this page" shortcuts and search index are all built from `WR.sections` automatically. The order in the array is the order in the sidebar.
+The home-page tile, Calcs entry, Previous / Next links, "On this page" shortcuts and search index are all built from `WR.sections` automatically. The order in the array is the order on the home page. Give a new section an icon in `ICON_PATHS` in `js/app.js` (24 × 24 SVG path data); without one it uses the ruler icon.
 
 ### Add a calculator
 In `js/calcs.js`, add an entry to `C`:
@@ -143,7 +150,7 @@ The data is compiled from widely published engineering practice (ISO, ANSI/ASME,
 
 ## Browser support
 
-Works in current Chrome, Edge, Firefox and Safari (including iPad and Android tablets). The page has no external requests and no cookies. Nothing is stored.
+Works in current Chrome, Edge, Firefox and Safari (including iPad and Android tablets). The page has no external requests and no cookies. The only things stored are your Saved and Recent lists, in the browser on your own device.
 
 ## Hosting (engineerstoolbox.au)
 
@@ -153,7 +160,7 @@ The site is plain static files, hosted on **Cloudflare Workers** (static assets)
 - Build settings: no build command; deploy command `npx wrangler deploy`; root directory `/`.
 - `wrangler.jsonc` tells Cloudflare to serve this folder as a static site. `.assetsignore` keeps the README, settings files and Git history from being published.
 - Every push or merge to `main` deploys automatically within a minute or two. Cloudflare issues and renews the HTTPS certificate.
-- The domain is registered at Porkbun, with its nameservers pointed to Cloudflare; the DNS records are managed in Cloudflare. In the Worker, under **Settings → Domains & Routes**, `engineerstoolbox.au` and `www.engineerstoolbox.au` are added as custom domains.
+- The domain is registered at Porkbun, with its nameservers pointed to Cloudflare; the DNS records are managed in Cloudflare. In the Worker, under **Settings → Domains & Routes**, `engineerstoolbox.au` is added as a custom domain. `www.engineerstoolbox.au` is a proxied CNAME to the root, and a redirect rule ("www to root") sends it to `https://engineerstoolbox.au` with a 301. **Always Use HTTPS** is on.
 
 To preview locally: open `index.html` in a browser, or run `npx wrangler dev` and open the address it prints.
 
