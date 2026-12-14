@@ -147,28 +147,14 @@ Works in current Chrome, Edge, Firefox and Safari (including iPad and Android ta
 
 ## Hosting (engineerstoolbox.au)
 
-The site is plain static files, served by GitHub Pages from the `main` branch.
+The site is plain static files, hosted on **Cloudflare Workers** (static assets) from the `main` branch of this repository, which can stay private.
 
-- `CNAME` holds the custom domain (`engineerstoolbox.au`). Keep it in the repository root.
-- `.nojekyll` tells GitHub Pages to serve the files as they are, without a Jekyll build.
+- Cloudflare project: `the-engineers-toolbox`, connected to this GitHub repository.
+- Build settings: no build command; deploy command `npx wrangler deploy`; root directory `/`.
+- `wrangler.jsonc` tells Cloudflare to serve this folder as a static site. `.assetsignore` keeps the README, settings files and Git history from being published.
+- Every push or merge to `main` deploys automatically within a minute or two. Cloudflare issues and renews the HTTPS certificate.
+- The domain is registered at Porkbun, with its nameservers pointed to Cloudflare; the DNS records are managed in Cloudflare. In the Worker, under **Settings → Domains & Routes**, `engineerstoolbox.au` and `www.engineerstoolbox.au` are added as custom domains.
 
-Set-up (once):
-1. In the repository on GitHub, open **Settings → Pages**. Set **Source** to *Deploy from a branch*, then choose `main` and `/ (root)`. Private repositories need a paid GitHub plan for Pages; otherwise, make the repository public.
-2. Check that **Custom domain** shows `engineerstoolbox.au`.
-3. At your domain registrar, add these DNS records:
+To preview locally: open `index.html` in a browser, or run `npx wrangler dev` and open the address it prints.
 
-   | Type | Name | Value |
-   |---|---|---|
-   | A | @ | 185.199.108.153 |
-   | A | @ | 185.199.109.153 |
-   | A | @ | 185.199.110.153 |
-   | A | @ | 185.199.111.153 |
-   | AAAA | @ | 2606:50c0:8000::153 |
-   | AAAA | @ | 2606:50c0:8001::153 |
-   | AAAA | @ | 2606:50c0:8002::153 |
-   | AAAA | @ | 2606:50c0:8003::153 |
-   | CNAME | www | gwoodm8.github.io |
-
-4. When the DNS check passes (minutes to a few hours), tick **Enforce HTTPS**.
-
-Every push to `main` then updates the live site within a minute or two.
+`CNAME` and `.nojekyll` are only used by GitHub Pages and can be ignored.

@@ -1,0 +1,9 @@
+// Cloudflare Workers settings: serve this folder as a static website.
+// Files listed in .assetsignore are not published.
+{
+  "name": "the-engineers-toolbox",
+  "compatibility_date": "2025-10-01",
+  "assets": {
+    "directory": "./"
+  }
+}
