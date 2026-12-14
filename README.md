@@ -147,18 +147,14 @@ Works in current Chrome, Edge, Firefox and Safari (including iPad and Android ta
 
 ## Hosting (engineerstoolbox.au)
 
-The site is plain static files, hosted on **Netlify** from the `main` branch of this repository (which can stay private).
+The site is plain static files, hosted on **Cloudflare Workers** (static assets) from the `main` branch of this repository, which can stay private.
 
-- Netlify project: `the-engineers-toolbox` (also reachable at https://the-engineers-toolbox.netlify.app).
-- Build settings: no build command; publish directory is the repository root.
-- Every push or merge to `main` deploys automatically within a minute or two.
-- HTTPS certificates are issued and renewed by Netlify.
+- Cloudflare project: `the-engineers-toolbox`, connected to this GitHub repository.
+- Build settings: no build command; deploy command `npx wrangler deploy`; root directory `/`.
+- `wrangler.jsonc` tells Cloudflare to serve this folder as a static site. `.assetsignore` keeps the README, settings files and Git history from being published.
+- Every push or merge to `main` deploys automatically within a minute or two. Cloudflare issues and renews the HTTPS certificate.
+- The domain is registered at Porkbun, with its nameservers pointed to Cloudflare; the DNS records are managed in Cloudflare. In the Worker, under **Settings → Domains & Routes**, `engineerstoolbox.au` and `www.engineerstoolbox.au` are added as custom domains.
 
-DNS (at Porkbun):
+To preview locally: open `index.html` in a browser, or run `npx wrangler dev` and open the address it prints.
 
-| Type | Host | Value |
-|---|---|---|
-| A | *(root)* | 75.2.60.5 |
-| CNAME | www | the-engineers-toolbox.netlify.app |
-
-The `CNAME` and `.nojekyll` files are only used by GitHub Pages. They do nothing on Netlify and can be ignored.
+`CNAME` and `.nojekyll` are only used by GitHub Pages and can be ignored.

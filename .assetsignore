@@ -1,0 +1,10 @@
+# Not part of the website
+.git/
+.github/
+README.md
+CNAME
+.nojekyll
+wrangler.jsonc
+.assetsignore
+node_modules
+.wrangler/
