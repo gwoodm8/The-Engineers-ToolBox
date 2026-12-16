@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Engineer’s Toolbox</title>
-<meta name="claude:search" content="A searchable digital reference for machinists and fabricators: unit conversions, drill and tap drill charts, thread data, speeds and feeds, tapers, keyways, material weights, hardness, sheet gauges, G-code, bolt torque, and ISO carbide insert and tool holder code decoders. Light, modern "bento" layout in off-white, black and lime, with big rounded tiles that show live answers, and a bottom tab bar on phones (Home, Search, Calculators, Saved), starred favourites and recently used tools, works offline and installs to the home screen, a search that lists matching table rows and jumps to them, and built-in calculators for RPM, feeds, tap drills, triangles, bolt circles, weights, bends and torque. Like a pocket machinist's handbook or shop reference chart.">
+<meta name="claude:search" content="A searchable digital reference for machinists and fabricators: unit conversions, drill and tap drill charts, thread data, speeds and feeds, tapers, keyways, material weights, hardness, sheet gauges, G-code, bolt torque, and ISO carbide insert and tool holder code decoders. Light, modern layout in off-white, black and lime, with a scroll-driven lathe animation on the home page, and a bottom tab bar on phones (Home, Search, Calculators, Saved), starred favourites and recently used tools, works offline and installs to the home screen, a search that lists matching table rows and jumps to them, and built-in calculators for RPM, feeds, tap drills, triangles, bolt circles, weights, bends and torque. Like a pocket machinist's handbook or shop reference chart.">
 <meta name="description" content="The Engineer’s Toolbox: a fast, searchable workshop reference for machinists, fabricators and apprentices: tables and calculators for threads, drills, speeds and feeds, tapers, materials and more.">
 <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
@@ -50,33 +50,51 @@
       <p>Threads, drills, speeds and feeds, tapers, materials and tooling codes. Searchable, works offline, and free.</p>
     </section>
 
-    <div class="bento">
-      <article class="b b-dark b-tap" aria-labelledby="tap-h">
-        <div class="b-head"><h2 id="tap-h">Tap drill</h2><a href="#tap-drills">Charts</a></div>
-        <div class="tapchips" role="group" aria-label="Thread size" id="tapChips"></div>
-        <div class="b-ans" aria-live="polite">
-          <p id="tapName"></p>
-          <p class="b-big" id="tapBig"></p>
-          <p id="tapMore"></p>
-        </div>
-      </article>
-      <a class="b" href="#calc-rpm">
-        <div class="b-head"><h2>Spindle speed</h2><span class="b-go" aria-hidden="true">↗</span></div>
-        <p>Ø 12 mm · 120 m/min</p>
-        <p class="b-num">3,183<small> rpm</small></p>
-      </a>
-      <a class="b b-lime" href="#calc-sinebar">
-        <div class="b-head"><h2>Sine bar</h2><span class="b-go" aria-hidden="true">↗</span></div>
-        <p>100 mm bar · 15°</p>
-        <p class="b-num">25.882<small> mm</small></p>
-      </a>
-      <button type="button" class="b b-wide" data-load="insertcode" data-code="CNMG 120408">
-        <span class="b-head"><span class="h2">Insert decoder</span><span class="b-tag">CNMG 120408 · ISO 1832</span></span>
-        <span class="codecells">
-          <span><b>C</b>80° rhombic</span><span><b>N</b>0° clearance</span><span><b>M</b>tolerance</span><span><b>G</b>hole + chip</span><span><b>12</b>12 mm edge</span><span><b>04</b>4.76 thick</span><span><b>08</b>0.8 radius</span>
-        </span>
-      </button>
-    </div>
+    <figure class="lathe" id="lathe">
+      <svg viewBox="24 94 752 232" role="img" aria-label="A lathe turning a steel bar. Scroll down and the spindle spins as the tool moves toward the chuck.">
+        <defs>
+          <linearGradient id="lwSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a9a92"/><stop offset=".3" stop-color="#f1f1ec"/><stop offset=".55" stop-color="#c9c9c1"/><stop offset="1" stop-color="#6f6f68"/></linearGradient>
+          <clipPath id="lwClip"><rect id="lwClipFull" x="250" y="160" width="382" height="60"/><rect x="250" y="168" width="390" height="44"/></clipPath>
+        </defs>
+        <!-- bed, feet and lead screw -->
+        <rect x="70" y="292" width="90" height="30" rx="4" fill="#232321"/><rect x="610" y="292" width="90" height="30" rx="4" fill="#232321"/>
+        <line x1="160" y1="304" x2="610" y2="304" stroke="#3a3a36" stroke-width="4"/>
+        <rect x="30" y="268" width="740" height="26" rx="6" fill="#2d2d2a"/>
+        <line x1="34" y1="270" x2="766" y2="270" stroke="#55554f" stroke-width="3"/>
+        <!-- headstock with spindle dial -->
+        <rect x="40" y="100" width="150" height="170" rx="16" fill="#2d2d2a"/>
+        <circle cx="115" cy="165" r="38" fill="#1b1b19" stroke="#46463f" stroke-width="3"/>
+        <g id="lwSpokes" class="lw-acc-line"><line x1="115" y1="165" x2="115" y2="133"/><line x1="115" y1="165" x2="142.7" y2="181"/><line x1="115" y1="165" x2="87.3" y2="181"/></g>
+        <circle cx="115" cy="165" r="6" class="lw-acc"/>
+        <circle cx="80" cy="240" r="7" fill="#46463f"/><circle cx="104" cy="240" r="7" fill="#46463f"/><circle cx="160" cy="240" r="5" class="lw-acc"/>
+        <!-- chuck and jaws -->
+        <rect x="188" y="116" width="50" height="148" rx="10" fill="#5a5a53"/>
+        <line x1="200" y1="120" x2="200" y2="260" stroke="#46463f" stroke-width="3"/>
+        <rect class="lw-jaw" x="236" y="130" width="16" height="20" rx="3" fill="#8a8a82"/>
+        <rect class="lw-jaw" x="236" y="200" width="16" height="20" rx="3" fill="#8a8a82"/>
+        <rect class="lw-jaw" x="236" y="220" width="16" height="20" rx="3" fill="#8a8a82"/>
+        <!-- bar stock: turned diameter underneath, full diameter up to the tool -->
+        <rect x="250" y="168" width="390" height="44" fill="url(#lwSteel)"/>
+        <rect id="lwStock" x="250" y="160" width="382" height="60" fill="url(#lwSteel)"/>
+        <g clip-path="url(#lwClip)"><g id="lwStripes" fill="#ffffff" opacity=".22">
+          <rect x="250" y="136" width="390" height="3"/><rect x="250" y="152" width="390" height="3"/><rect x="250" y="168" width="390" height="3"/><rect x="250" y="184" width="390" height="3"/><rect x="250" y="200" width="390" height="3"/><rect x="250" y="216" width="390" height="3"/>
+        </g></g>
+        <!-- tailstock and live centre -->
+        <rect x="670" y="148" width="92" height="122" rx="12" fill="#2d2d2a"/>
+        <rect x="644" y="178" width="28" height="24" rx="3" fill="#5a5a53"/>
+        <path d="M644 181 L632 190 L644 199 Z" fill="#8a8a82"/>
+        <!-- carriage, tool post and tool: moved along the bed by scroll -->
+        <g id="lwCarriage" transform="translate(632 0)">
+          <rect x="-70" y="246" width="150" height="22" rx="4" fill="#3c3c37"/>
+          <rect x="-30" y="268" width="90" height="36" rx="5" fill="#3c3c37"/>
+          <circle cx="15" cy="286" r="10" fill="none" class="lw-acc-line"/>
+          <rect x="-6" y="222" width="46" height="24" rx="4" class="lw-acc"/>
+          <path d="M0 212 L12 222 L38 222 L38 228 L4 228 Z" fill="#e6e6de"/>
+          <path id="lwChip" d="M2 208 c-9 -5 -6 -17 3 -15 c7 2 6 11 -1 10" fill="none" class="lw-acc-line"/>
+        </g>
+      </svg>
+      <figcaption><span>Scroll to turn the part</span><span class="dro">Z <b id="lwZ">0.0</b> · Ø 60 → 44 · S <b>1200</b> rpm</span></figcaption>
+    </figure>
     <p class="disclaimer"><b>For guidance only.</b> Values are approximate starting points. Verify against current standards and manufacturer data before you rely on them.</p>
 
     <div class="install" id="install" hidden></div>
