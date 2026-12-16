@@ -131,26 +131,47 @@
   $('#cards').innerHTML = S.map(s => `<a href="#${s.id}"><span class="ico">${icon(s.id, 20)}</span><span>${esc(s.title)}</span><svg class="arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`).join('');
   $('#secCount').textContent = `${S.length} sections · tables, charts and calculators`;
 
-  /* ---------- home: tap drill tile (values come from the tap drill tables) ---------- */
-  const TAPS = [['M6', 'tap-mc', 'M6 ×'], ['M8', 'tap-mc', 'M8 ×'], ['M10', 'tap-mc', 'M10 ×'], ['M12', 'tap-mc', 'M12 ×'], ['1/4-20', 'tap-unc', '1/4-20'], ['3/8-16', 'tap-unc', '3/8-16']];
-  const tapRow = ([, id, pre]) => tables[id] && tables[id].rows.find(r => String(r[0]).startsWith(pre));
-  function showTap(i) {
-    const t = TAPS[i], r = tapRow(t);
-    if (!r) return;
-    if (t[1] === 'tap-mc') {
-      $('#tapName').textContent = `${r[0]} coarse · 75 % thread`;
-      $('#tapBig').innerHTML = `${esc(r[1])}<small> mm</small>`;
-      $('#tapMore').textContent = `${r[2]} in · clearance hole (medium) ${String(r[3]).split(' / ')[1]} mm`;
-    } else {
-      $('#tapName').textContent = `${r[0]} · 75 % thread`;
-      $('#tapBig').innerHTML = `${esc(r[1])}<small> drill</small>`;
-      $('#tapMore').textContent = `${r[2]} in · metric alternative ${r[3]} mm`;
+  /* ---------- home: scroll-driven lathe ----------
+   * The spindle turns with the scroll position and the carriage moves the tool
+   * from the tailstock to the chuck while the figure scrolls up the screen.
+   * One passive scroll listener, at most one update per frame, and only while
+   * the figure is on screen. Updates touch SVG attributes only, never layout. */
+  (() => {
+    const fig = $('#lathe'); if (!fig) return;
+    const jaws = $$('.lw-jaw', fig), spokes = $('#lwSpokes'), chip = $('#lwChip'), car = $('#lwCarriage');
+    const stock = $('#lwStock'), clip = $('#lwClipFull'), stripes = $('#lwStripes'), zOut = $('#lwZ');
+    const X0 = 632, X1 = 262, CUT = 150; // tool x at the start and end (SVG units); length of cut in mm
+    let range = 1, measured = false, onScreen = false, queued = false;
+    function measure() {
+      const r = fig.getBoundingClientRect();
+      if (!r.height) return; // home view hidden
+      range = Math.max(240, r.bottom + scrollY - 70); // done when the figure has scrolled up under the header
+      measured = true;
     }
-    $$('button', $('#tapChips')).forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-  }
-  $('#tapChips').innerHTML = TAPS.map((t, i) => `<button type="button" data-tap="${i}" aria-pressed="false">${t[0]}</button>`).join('');
-  $('#tapChips').addEventListener('click', e => { const b = e.target.closest('[data-tap]'); if (b) showTap(+b.dataset.tap); });
-  showTap(2);
+    function frame() {
+      queued = false;
+      if (!measured) measure();
+      const y = Math.max(0, scrollY), p = Math.min(1, y / range);
+      const deg = y * 0.8, a = deg * Math.PI / 180;
+      spokes.setAttribute('transform', `rotate(${deg.toFixed(1)} 115 165)`);
+      jaws.forEach((j, i) => {
+        const t = a + i * 2.0944;
+        j.setAttribute('y', (180 + 52 * Math.sin(t)).toFixed(1));
+        j.setAttribute('opacity', Math.cos(t) > 0 ? '1' : '0.3');
+      });
+      stripes.setAttribute('transform', `translate(0 ${((y * 0.6) % 16).toFixed(1)})`);
+      const x = X0 + (X1 - X0) * p, w = (x - 250).toFixed(1);
+      car.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
+      chip.setAttribute('transform', `rotate(${(-deg * 1.5).toFixed(1)} 4 203)`);
+      chip.setAttribute('opacity', p < 1 ? '1' : '0');
+      stock.setAttribute('width', w); clip.setAttribute('width', w);
+      zOut.textContent = (-p * CUT).toFixed(1);
+    }
+    const request = () => { if (onScreen && !queued) { queued = true; requestAnimationFrame(frame); } };
+    addEventListener('scroll', request, { passive: true });
+    addEventListener('resize', () => { measured = false; request(); }, { passive: true });
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; measured = false; request(); }).observe(fig);
+  })();
   $('#calcList').innerHTML = Object.values(ITEMS).filter(it => it.sub === 'Calculator').map(it => tile(it, 'In ' + it.desc)).join('');
 
   function renderSaved() {

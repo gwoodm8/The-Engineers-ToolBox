@@ -35,7 +35,7 @@ It's a single HTML file that shows **one view at a time**, not one long scrollin
 
 It's laid out like a phone app. An app bar with four tabs, **Home**, **Search**, **Calcs** and **Saved**, sits along the bottom of the screen on phones and in the header on wider screens (900 px and up).
 
-- **Home** (`#home`): a big headline and "bento" tiles that give answers straight away (a tap drill tile you can switch between sizes, spindle speed, sine bar and the insert decoder), then your saved and recent items and a list of every section. On phones, Saved and Recent come first. The tap drill tile reads its numbers from the tap drill tables, so it always matches them.
+- **Home** (`#home`): a big headline and an animated lathe, then your saved and recent items and a list of every section. On phones, Saved and Recent come first. The lathe is driven by scrolling: the spindle turns with the scroll position and the tool moves from the tailstock to the chuck as the figure scrolls up the screen (see "home: scroll-driven lathe" in `js/app.js`; it updates once per frame and only while it is on screen).
 - **Search** (`#search`): focuses the search box and shows example searches.
 - **Calcs** (`#calcs`): every calculator and decoder, each linking to where it lives.
 - **Saved** (`#saved`): sections and calculators you've starred. Every section header has a **Save** button and every calculator a ☆ button. Saved and Recent are kept in the browser on that device (`localStorage`), never sent anywhere.
