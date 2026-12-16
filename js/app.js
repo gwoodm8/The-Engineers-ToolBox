@@ -200,7 +200,8 @@
   const NAV_FOR = { home: 'home', results: 'search', calcs: 'calcs', saved: 'saved' };
   function showView(id) {
     views.forEach(v => { v.hidden = v.id !== id; });
-    const nav = NAV_FOR[id] || 'home';
+    // Sections and calculators keep the tab they were opened from (stored on the history entry)
+    const nav = NAV_FOR[id] || (history.state && history.state.tab) || 'home';
     $$('[data-nav]').forEach(a => {
       const on = a.dataset.nav === nav;
       a.classList.toggle('on', on);
@@ -221,6 +222,7 @@
   // Each history entry made inside the app carries its depth, so Back never leaves the site
   const depth = () => (history.state && history.state.d) || 0;
   let lastDepth = depth();
+  let lastTab = 'home';
   function markDepth() {
     if (!depth()) history.replaceState({ ...(history.state || {}), d: lastDepth + 1 }, '');
     lastDepth = depth();
@@ -253,6 +255,10 @@
     else if (el && el.classList.contains('view') && el.id !== 'results') view = hash;
     else if (el && el.closest('.sec')) { view = el.closest('.sec').id; target = el; }
     if (q.value) { q.value = ''; updateClear(); }
+    // A tab view sets the tab; anything else inherits the tab of the page it was opened from
+    const tab = NAV_FOR[view] || (history.state && history.state.tab) || lastTab;
+    if (!history.state || history.state.tab !== tab) history.replaceState({ ...(history.state || {}), tab }, '');
+    lastTab = tab;
     showView(view);
     addRecent(target && target.classList.contains('calc') ? target.id : el && el.classList.contains('sec') ? view : null);
     if (view === 'results') { window.scrollTo(0, 0); q.focus({ preventScroll: true }); return; }
