@@ -138,9 +138,9 @@
    * the figure is on screen. Updates touch SVG attributes only, never layout. */
   (() => {
     const fig = $('#lathe'); if (!fig) return;
-    const jaws = $$('.lw-jaw', fig), spokes = $('#lwSpokes'), chip = $('#lwChip'), car = $('#lwCarriage');
+    const jaws = $$('.lw-jaw', fig), chip = $('#lwChip'), car = $('#lwCarriage'), wheel = $('#lwWheel'), screw = $('#lwScrew');
     const stock = $('#lwStock'), clip = $('#lwClipFull'), stripes = $('#lwStripes'), zOut = $('#lwZ');
-    const X0 = 632, X1 = 262, CUT = 150; // tool x at the start and end (SVG units); length of cut in mm
+    const X0 = 690, X1 = 372, FACE = 336, CUT = 150; // tool tip x at start and end, chuck face (SVG units); length of cut in mm
     let range = 1, measured = false, onScreen = false, queued = false;
     function measure() {
       const r = fig.getBoundingClientRect();
@@ -152,17 +152,18 @@
       queued = false;
       if (!measured) measure();
       const y = Math.max(0, scrollY), p = Math.min(1, y / range);
-      const deg = y * 0.8, a = deg * Math.PI / 180;
-      spokes.setAttribute('transform', `rotate(${deg.toFixed(1)} 115 165)`);
-      jaws.forEach((j, i) => {
+      const a = y * 0.8 * Math.PI / 180;
+      jaws.forEach((j, i) => { // jaws ride round the chuck face; the ones at the back are dimmed
         const t = a + i * 2.0944;
-        j.setAttribute('y', (180 + 52 * Math.sin(t)).toFixed(1));
-        j.setAttribute('opacity', Math.cos(t) > 0 ? '1' : '0.3');
+        j.setAttribute('y', (185.5 + 25 * Math.sin(t)).toFixed(1));
+        j.setAttribute('opacity', Math.cos(t) > 0 ? '1' : '0.35');
       });
-      stripes.setAttribute('transform', `translate(0 ${((y * 0.6) % 16).toFixed(1)})`);
-      const x = X0 + (X1 - X0) * p, w = (x - 250).toFixed(1);
+      stripes.setAttribute('transform', `translate(0 ${((y * 0.5) % 10).toFixed(1)})`);
+      screw.setAttribute('stroke-dashoffset', (-y * 0.3).toFixed(1));
+      const x = X0 + (X1 - X0) * p, w = (x - FACE).toFixed(1);
       car.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
-      chip.setAttribute('transform', `rotate(${(-deg * 1.5).toFixed(1)} 4 203)`);
+      wheel.setAttribute('transform', `translate(-24 279) rotate(${(p * 1440).toFixed(1)})`);
+      chip.setAttribute('transform', `rotate(${(-y * 1.2).toFixed(1)} -2 165)`);
       chip.setAttribute('opacity', p < 1 ? '1' : '0');
       stock.setAttribute('width', w); clip.setAttribute('width', w);
       zOut.textContent = (-p * CUT).toFixed(1);

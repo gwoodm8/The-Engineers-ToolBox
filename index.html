@@ -51,46 +51,90 @@
     </section>
 
     <figure class="lathe" id="lathe">
-      <svg viewBox="24 94 752 232" role="img" aria-label="A lathe turning a steel bar. Scroll down and the spindle spins as the tool moves toward the chuck.">
+      <svg viewBox="96 120 776 366" role="img" aria-label="A centre lathe turning a steel bar. Scroll down and the chuck spins while the carriage moves the tool toward the chuck.">
         <defs>
-          <linearGradient id="lwSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a9a92"/><stop offset=".3" stop-color="#f1f1ec"/><stop offset=".55" stop-color="#c9c9c1"/><stop offset="1" stop-color="#6f6f68"/></linearGradient>
-          <clipPath id="lwClip"><rect id="lwClipFull" x="250" y="160" width="382" height="60"/><rect x="250" y="168" width="390" height="44"/></clipPath>
+          <linearGradient id="lwSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f8f88"/><stop offset=".3" stop-color="#f4f4ef"/><stop offset=".6" stop-color="#c4c4bc"/><stop offset="1" stop-color="#66665f"/></linearGradient>
+          <linearGradient id="lwGuard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0e0da"/><stop offset="1" stop-color="#b3b3ab"/></linearGradient>
+          <linearGradient id="lwPanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2ed"/><stop offset="1" stop-color="#d4d4cd"/></linearGradient>
+          <clipPath id="lwClip"><rect id="lwClipFull" x="336" y="172" width="354" height="36"/><rect x="336" y="180" width="384" height="20"/></clipPath>
         </defs>
-        <!-- bed, feet and lead screw -->
-        <rect x="70" y="292" width="90" height="30" rx="4" fill="#232321"/><rect x="610" y="292" width="90" height="30" rx="4" fill="#232321"/>
-        <line x1="160" y1="304" x2="610" y2="304" stroke="#3a3a36" stroke-width="4"/>
-        <rect x="30" y="268" width="740" height="26" rx="6" fill="#2d2d2a"/>
-        <line x1="34" y1="270" x2="766" y2="270" stroke="#55554f" stroke-width="3"/>
-        <!-- headstock with spindle dial -->
-        <rect x="40" y="100" width="150" height="170" rx="16" fill="#2d2d2a"/>
-        <circle cx="115" cy="165" r="38" fill="#1b1b19" stroke="#46463f" stroke-width="3"/>
-        <g id="lwSpokes" class="lw-acc-line"><line x1="115" y1="165" x2="115" y2="133"/><line x1="115" y1="165" x2="142.7" y2="181"/><line x1="115" y1="165" x2="87.3" y2="181"/></g>
-        <circle cx="115" cy="165" r="6" class="lw-acc"/>
-        <circle cx="80" cy="240" r="7" fill="#46463f"/><circle cx="104" cy="240" r="7" fill="#46463f"/><circle cx="160" cy="240" r="5" class="lw-acc"/>
-        <!-- chuck and jaws -->
-        <rect x="188" y="116" width="50" height="148" rx="10" fill="#5a5a53"/>
-        <line x1="200" y1="120" x2="200" y2="260" stroke="#46463f" stroke-width="3"/>
-        <rect class="lw-jaw" x="236" y="130" width="16" height="20" rx="3" fill="#8a8a82"/>
-        <rect class="lw-jaw" x="236" y="200" width="16" height="20" rx="3" fill="#8a8a82"/>
-        <rect class="lw-jaw" x="236" y="220" width="16" height="20" rx="3" fill="#8a8a82"/>
-        <!-- bar stock: turned diameter underneath, full diameter up to the tool -->
-        <rect x="250" y="168" width="390" height="44" fill="url(#lwSteel)"/>
-        <rect id="lwStock" x="250" y="160" width="382" height="60" fill="url(#lwSteel)"/>
-        <g clip-path="url(#lwClip)"><g id="lwStripes" fill="#ffffff" opacity=".22">
-          <rect x="250" y="136" width="390" height="3"/><rect x="250" y="152" width="390" height="3"/><rect x="250" y="168" width="390" height="3"/><rect x="250" y="184" width="390" height="3"/><rect x="250" y="200" width="390" height="3"/><rect x="250" y="216" width="390" height="3"/>
+        <ellipse cx="482" cy="474" rx="390" ry="7" fill="#000" opacity=".45"/>
+        <!-- splash guard -->
+        <rect x="300" y="138" width="522" height="108" fill="url(#lwGuard)"/>
+        <rect x="298" y="134" width="526" height="7" rx="2" fill="#e9e9e3"/>
+        <!-- stand: graphite cabinets, bed beam and chip tray -->
+        <rect x="290" y="306" width="432" height="26" fill="#232320"/>
+        <rect x="290" y="330" width="432" height="54" rx="3" fill="#34342f"/>
+        <rect x="145" y="324" width="200" height="138" rx="4" fill="#34342f"/>
+        <rect x="300" y="384" width="42" height="64" fill="#1a1a18"/>
+        <rect x="195" y="380" width="56" height="62" rx="3" fill="#262623"/>
+        <path d="M201 390h44M201 399h44M201 408h44M201 417h44M201 426h44M201 435h44" stroke="#4a4a44" stroke-width="3"/>
+        <rect x="704" y="328" width="154" height="148" rx="4" fill="#34342f"/>
+        <rect x="716" y="368" width="128" height="94" rx="3" fill="none" stroke="#45453f" stroke-width="2"/>
+        <rect x="108" y="132" width="52" height="320" rx="4" fill="#34342f"/>
+        <rect x="114" y="168" width="22" height="40" rx="2" fill="#e9e9e3"/>
+        <!-- bed ways -->
+        <rect x="284" y="240" width="560" height="14" fill="#3c3c37"/>
+        <line x1="284" y1="241" x2="844" y2="241" stroke="#8a8a82" stroke-width="2"/>
+        <!-- headstock and gearbox -->
+        <rect x="158" y="134" width="132" height="114" rx="3" fill="url(#lwPanel)"/>
+        <rect x="146" y="248" width="144" height="84" rx="3" fill="url(#lwPanel)"/>
+        <line x1="146" y1="248" x2="290" y2="248" stroke="#a9a9a1" stroke-width="2"/>
+        <circle cx="243" cy="150" r="6.5" class="lw-acc"/><circle cx="263" cy="150" r="5" fill="#1b1b19"/>
+        <g stroke="#1b1b19" stroke-width="4" stroke-linecap="round">
+          <line x1="175" y1="202" x2="171" y2="172"/><line x1="205" y1="206" x2="199" y2="173"/><line x1="244" y1="202" x2="234" y2="171"/>
+          <line x1="173" y1="298" x2="170" y2="266"/><line x1="214" y1="298" x2="208" y2="268"/><line x1="241" y1="290" x2="236" y2="262"/>
+        </g>
+        <g fill="#cfcfc8" stroke="#a3a39b" stroke-width="2">
+          <circle cx="175" cy="203" r="9"/><circle cx="205" cy="207" r="10"/><circle cx="244" cy="203" r="10"/>
+          <circle cx="173" cy="298" r="9"/><circle cx="214" cy="298" r="10"/><circle cx="241" cy="290" r="9"/>
+        </g>
+        <g class="lw-acc"><circle cx="171" cy="171" r="4.5"/><circle cx="199" cy="172" r="4.5"/><circle cx="234" cy="170" r="4.5"/><circle cx="170" cy="265" r="4.5"/><circle cx="208" cy="267" r="4.5"/><circle cx="236" cy="261" r="4.5"/></g>
+        <circle cx="255" cy="219" r="5" fill="#1b1b19"/>
+        <!-- lead screw (threads roll with scroll), feed rod, control rod -->
+        <line x1="286" y1="268" x2="842" y2="268" stroke="#1b1b19" stroke-width="7"/>
+        <line id="lwScrew" x1="286" y1="268" x2="842" y2="268" stroke="#5d5d56" stroke-width="7" stroke-dasharray="2.5 4"/>
+        <line x1="286" y1="284" x2="842" y2="284" stroke="#2a2a27" stroke-width="5"/>
+        <line x1="286" y1="299" x2="842" y2="299" stroke="#2a2a27" stroke-width="4"/>
+        <rect x="822" y="252" width="22" height="56" rx="2" fill="#e9e9e3"/>
+        <!-- chuck: body and face, jaws placed round the face -->
+        <rect x="288" y="156" width="46" height="68" rx="6" fill="#9b9b93"/>
+        <rect x="292" y="160" width="10" height="60" fill="#b9b9b1"/>
+        <ellipse cx="335" cy="190" rx="8" ry="34" fill="#6f6f68"/>
+        <rect class="lw-jaw" x="335" y="160" width="12" height="9" rx="2" fill="#d2d2ca"/>
+        <rect class="lw-jaw" x="335" y="190" width="12" height="9" rx="2" fill="#d2d2ca"/>
+        <rect class="lw-jaw" x="335" y="210" width="12" height="9" rx="2" fill="#d2d2ca"/>
+        <!-- the job: turned diameter underneath, full diameter from the chuck to the tool -->
+        <rect x="336" y="180" width="384" height="20" fill="url(#lwSteel)"/>
+        <rect id="lwStock" x="336" y="172" width="354" height="36" fill="url(#lwSteel)"/>
+        <g clip-path="url(#lwClip)"><g id="lwStripes" fill="#fff" opacity=".25">
+          <rect x="336" y="160" width="384" height="2.5"/><rect x="336" y="170" width="384" height="2.5"/><rect x="336" y="180" width="384" height="2.5"/><rect x="336" y="190" width="384" height="2.5"/><rect x="336" y="200" width="384" height="2.5"/><rect x="336" y="210" width="384" height="2.5"/>
         </g></g>
-        <!-- tailstock and live centre -->
-        <rect x="670" y="148" width="92" height="122" rx="12" fill="#2d2d2a"/>
-        <rect x="644" y="178" width="28" height="24" rx="3" fill="#5a5a53"/>
-        <path d="M644 181 L632 190 L644 199 Z" fill="#8a8a82"/>
-        <!-- carriage, tool post and tool: moved along the bed by scroll -->
-        <g id="lwCarriage" transform="translate(632 0)">
-          <rect x="-70" y="246" width="150" height="22" rx="4" fill="#3c3c37"/>
-          <rect x="-30" y="268" width="90" height="36" rx="5" fill="#3c3c37"/>
-          <circle cx="15" cy="286" r="10" fill="none" class="lw-acc-line"/>
-          <rect x="-6" y="222" width="46" height="24" rx="4" class="lw-acc"/>
-          <path d="M0 212 L12 222 L38 222 L38 228 L4 228 Z" fill="#e6e6de"/>
-          <path id="lwChip" d="M2 208 c-9 -5 -6 -17 3 -15 c7 2 6 11 -1 10" fill="none" class="lw-acc-line"/>
+        <!-- tailstock -->
+        <rect x="742" y="230" width="86" height="14" rx="2" fill="#cfcfc8"/>
+        <rect x="746" y="166" width="76" height="66" rx="4" fill="url(#lwPanel)"/>
+        <rect x="728" y="182" width="20" height="16" rx="2" fill="#b9b9b1"/>
+        <path d="M728 183 L719 190 L728 197 Z" fill="#8a8a82"/>
+        <line x1="822" y1="190" x2="848" y2="190" stroke="#1b1b19" stroke-width="4"/>
+        <ellipse cx="826" cy="190" rx="5" ry="18" fill="none" stroke="#1b1b19" stroke-width="4"/>
+        <line x1="772" y1="168" x2="786" y2="152" stroke="#1b1b19" stroke-width="4" stroke-linecap="round"/><circle cx="787" cy="151" r="4.5" class="lw-acc"/>
+        <!-- carriage: saddle, apron, handwheel, compound, tool post. x=0 is the tool tip -->
+        <g id="lwCarriage" transform="translate(690 0)">
+          <rect x="-62" y="212" width="118" height="24" rx="2" fill="#dcdcd5"/>
+          <rect x="-56" y="232" width="106" height="80" rx="3" fill="url(#lwPanel)"/>
+          <g id="lwWheel" transform="translate(-24 279)">
+            <circle r="29" fill="none" stroke="#1b1b19" stroke-width="7"/>
+            <path d="M0 0V-29M0 0L25 14.5M0 0L-25 14.5" stroke="#1b1b19" stroke-width="5"/>
+            <circle r="6" class="lw-acc"/>
+          </g>
+          <circle cx="18" cy="290" r="7" fill="#cfcfc8" stroke="#a3a39b" stroke-width="2"/>
+          <line x1="30" y1="272" x2="27" y2="252" stroke="#1b1b19" stroke-width="4" stroke-linecap="round"/><circle cx="27" cy="251" r="4.5" class="lw-acc"/>
+          <rect x="-6" y="196" width="58" height="18" rx="2" fill="#cfcfc8"/>
+          <rect x="6" y="166" width="38" height="30" rx="2" fill="#1b1b19"/>
+          <rect x="10" y="158" width="30" height="9" rx="2" fill="#3c3c37"/>
+          <line x1="36" y1="160" x2="62" y2="140" stroke="#1b1b19" stroke-width="5" stroke-linecap="round"/><circle cx="63" cy="139" r="5" class="lw-acc"/>
+          <path d="M-3 190 L4 182 L10 182 L10 196 L4 196 Z" fill="#8a8a82" stroke="#1b1b19" stroke-width="1.5"/>
+          <path id="lwChip" d="M-4 172 c-9 -4 -7 -16 2 -15 c7 1 6 10 0 10" fill="none" class="lw-acc-line"/>
         </g>
       </svg>
       <figcaption><span>Scroll to turn the part</span><span class="dro">Z <b id="lwZ">0.0</b> · Ø 60 → 44 · S <b>1200</b> rpm</span></figcaption>
