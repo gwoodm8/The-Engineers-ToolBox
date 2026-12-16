@@ -63,6 +63,10 @@ kbd { font: 13px var(--mono); border: 1px solid var(--line); border-bottom-width
 .brand { display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 18px; white-space: nowrap; }
 .logo { width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--dark); display: grid; place-items: center; }
 .logo svg { color: var(--acc-fill); }
+.logo .ico-back, .brand.is-back .logo .ico-home { display: none; }
+.brand.is-back .logo .ico-back { display: block; }
+.brand.is-back { min-width: 44px; min-height: 44px; justify-content: center; } /* full-size tap target */
+.brand[aria-disabled="true"] .logo { opacity: 0.4; }
 .brand { font-family: var(--display); letter-spacing: -0.01em; }
 .search { position: relative; flex: 1; max-width: 560px; margin-left: auto; display: flex; align-items: center; }
 .search > svg { position: absolute; left: 15px; color: var(--mute); pointer-events: none; }

@@ -211,10 +211,41 @@
     $('#status').hidden = !$('#searchIntro').hidden;
     if (id === 'results' && !q.value.trim()) { resultList.innerHTML = ''; none.hidden = true; }
     const v = document.getElementById(id);
+    updateBrand();
     document.title = id === 'home' ? SITE : id === 'results' ? `Search · ${SITE}` : `${v.dataset.title} · ${SITE}`;
   }
 
+  /* ---------- header logo: home link on wide screens, back button on phones ---------- */
+  const brand = $('.brand');
+  const phone = matchMedia('(max-width: 560px)');
+  // Each history entry made inside the app carries its depth, so Back never leaves the site
+  const depth = () => (history.state && history.state.d) || 0;
+  let lastDepth = depth();
+  function markDepth() {
+    if (!depth()) history.replaceState({ ...(history.state || {}), d: lastDepth + 1 }, '');
+    lastDepth = depth();
+  }
+  // Search results typed into the box are shown without a hash change
+  const searchOpen = () => !document.getElementById('results').hidden && location.hash !== '#search';
+  function updateBrand() {
+    const back = phone.matches;
+    const current = views.find(v => !v.hidden);
+    const stuck = back && depth() <= 1 && !searchOpen() && current && current.id === 'home';
+    brand.classList.toggle('is-back', back);
+    brand.setAttribute('aria-label', back ? 'Back' : `${SITE} home`);
+    if (stuck) brand.setAttribute('aria-disabled', 'true'); else brand.removeAttribute('aria-disabled');
+  }
+  brand.addEventListener('click', e => {
+    if (!phone.matches) return; // wide screens: plain link to #home
+    e.preventDefault();
+    if (searchOpen()) { q.value = ''; updateClear(); showView(lastView); }
+    else if (depth() > 1) history.back();
+    else go('home'); // opened straight onto a section: Back lands on home
+  });
+  phone.addEventListener('change', updateBrand);
+
   function route() {
+    markDepth();
     const hash = decodeURIComponent(location.hash.slice(1));
     let view = 'home', target = null;
     const el = hash && document.getElementById(hash);
