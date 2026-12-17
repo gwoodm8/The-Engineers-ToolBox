@@ -231,14 +231,20 @@ window.WR = window.WR || {};
         const mm = get(root, 'u').value === 'mm';
         const all = WR.drills.filter(d => !s || s.split(',').includes(d.series)).map(d => ({ d, e: d.inch - inch }));
         if (!all.length) { show(root, hint('No drills in that series.')); return; }
-        const b = all.reduce((x, y) => Math.abs(y.e) < Math.abs(x.e) ? y : x).d;
         // Ladder: the four nearest larger drills above, the entered size in the
         // middle (highlighted; drills that match it exactly sit there), the four
         // nearest smaller drills below. Largest at the top throughout.
+        // Around it, metric drills are limited to the common 0.5 mm steps
+        // (6.0, 6.5, 7.0 …); inch drills are all kept. A metric drill that
+        // matches the entered size exactly still takes the middle row.
         const tol = 0.0005 / IN, byDesc = (x, y) => y.d.inch - x.d.inch;
+        const half = d => { const h = d.inch * IN * 2; return Math.abs(h - Math.round(h)) < 0.002; };
         const same = all.filter(x => Math.abs(x.e) <= tol);
-        const above = all.filter(x => x.e > tol).sort((x, y) => x.e - y.e).slice(0, 4).sort(byDesc);
-        const below = all.filter(x => x.e < -tol).sort((x, y) => y.e - x.e).slice(0, 4).sort(byDesc);
+        const pool = all.filter(x => x.d.series !== 'Metric' || half(x.d));
+        if (!same.length && !pool.length) { show(root, hint('No drills in that series.')); return; }
+        const above = pool.filter(x => x.e > tol).sort((x, y) => x.e - y.e).slice(0, 4).sort(byDesc);
+        const below = pool.filter(x => x.e < -tol).sort((x, y) => y.e - x.e).slice(0, 4).sort(byDesc);
+        const b = same.concat(pool).reduce((x, y) => Math.abs(y.e) < Math.abs(x.e) ? y : x).d;
         const diff = e => Math.abs(e) <= tol ? 'Exact' : `${e >= 0 ? '+' : '−'}${Math.abs(e * IN).toFixed(3)} mm`;
         const tr = ({ d, e }, cls = '') => `<tr${cls}><td>${esc(d.name)}</td><td>${d.series}</td><td class="n">${d.inch.toFixed(4)}</td><td class="n">${(d.inch * IN).toFixed(3)}</td><td class="n">${diff(e)}</td></tr>`;
         const you = ' class="you" aria-current="true"';
