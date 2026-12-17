@@ -173,6 +173,7 @@
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; measured = false; request(); }).observe(fig);
   })();
   $('#calcList').innerHTML = Object.values(ITEMS).filter(it => it.sub === 'Calculator').map(it => tile(it, 'In ' + it.desc)).join('');
+  scrubCalcs();
 
   function renderSaved() {
     const tiles = saved.map(id => tile(ITEMS[id], ITEMS[id].sub === 'Calculator' ? 'Calculator · ' + ITEMS[id].desc : ITEMS[id].desc)).join('');
@@ -230,6 +231,7 @@
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     if (id === 'home') { renderSaved(); renderRecent(); if (revealReference.update) revealReference.update(); }
+    if (id === 'calcs' && scrubCalcs.update) scrubCalcs.update();
     $('#searchIntro').hidden = !(id === 'results' && !q.value.trim());
     $('#status').hidden = !$('#searchIntro').hidden;
     if (id === 'results' && !q.value.trim()) { resultList.innerHTML = ''; none.hidden = true; }
@@ -533,6 +535,36 @@
       io.observe(head); io.observe($('#cards'));
     }
     revealReference.update = request;
+    request();
+  }
+
+  // Calcs tab, phones only: the same scroll-tied reveal as the home Reference
+  // rows. Each calculator tile slides up and fades in as it rises past the
+  // bottom of the screen and unwinds when you scroll back up. Tiles already on
+  // screen when the tab opens are shown in full. Desktop (900px and up, header
+  // tabs) and reduced motion get the plain list.
+  function scrubCalcs() {
+    const view = $('#calcs'), tiles = [...$('#calcList').children];
+    const phone = matchMedia('(max-width: 899px)');
+    if (!tiles.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let near = true, queued = false;
+    const clamp = x => x < 0 ? 0 : x > 1 ? 1 : x;
+    function update() {
+      queued = false;
+      view.classList.toggle('calc-scrub', phone.matches);
+      if (!phone.matches || view.hidden || !near) return;
+      const vh = innerHeight, vw = innerWidth, span = Math.min(vh * .28, 260);
+      const p = tiles.map(t => { const b = t.getBoundingClientRect(); return clamp((vh - b.top - (b.left / vw) * 70) / span); });
+      tiles.forEach((t, i) => t.style.setProperty('--rp', p[i].toFixed(3)));
+    }
+    const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', request, { passive: true });
+    addEventListener('resize', request, { passive: true });
+    if (phone.addEventListener) phone.addEventListener('change', request);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { near = e.isIntersecting; request(); }, { rootMargin: '25% 0px' }).observe($('#calcList'));
+    }
+    scrubCalcs.update = request;
     request();
   }
 
