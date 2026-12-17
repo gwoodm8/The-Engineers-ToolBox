@@ -229,7 +229,7 @@
       a.classList.toggle('on', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    if (id === 'home') { renderSaved(); renderRecent(); }
+    if (id === 'home') { renderSaved(); renderRecent(); if (revealReference.update) revealReference.update(); }
     $('#searchIntro').hidden = !(id === 'results' && !q.value.trim());
     $('#status').hidden = !$('#searchIntro').hidden;
     if (id === 'results' && !q.value.trim()) { resultList.innerHTML = ''; none.hidden = true; }
@@ -494,27 +494,46 @@
   // Each view starts at the top; the browser must not restore an old scroll position on reload
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   /* ---------- themes (colours live in css/styles.css under :root[data-theme=…]) ---------- */
-  // Home: the Reference block plays in once, the first time it scrolls into view.
-  // The heading rises, its accent bar draws across, the section count ticks up and
-  // the rows cascade in. Skipped (content just shows) under reduced motion.
+  // Home: the Reference block is tied to scroll position, like the lathe above it.
+  // Each part (heading, accent bar, every row) gets a 0–1 progress from where it
+  // sits on screen: it builds in as it rises past the bottom edge and unwinds as
+  // you scroll back up. Rows further right start a touch later, so the grid
+  // fills on a slight diagonal. The section count follows the heading. Only runs
+  // while Home is showing and the block is near the screen; one rAF per scroll.
+  // Off under reduced motion (everything just shows).
   function revealReference() {
-    const head = $('#refHead'), list = $('#cards'), count = $('#secCount');
-    if (!head || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const home = head.parentElement, text = count.textContent, n = S.length;
-    home.classList.add('ref-pre');
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      home.classList.replace('ref-pre', 'ref-in');
-      const t0 = performance.now(), rest = text.slice(String(n).length);
-      const tick = now => {
-        const t = Math.min(1, (now - t0) / 700), k = 1 - Math.pow(1 - t, 3);
-        count.textContent = Math.round(n * k) + rest;
-        if (t < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { rootMargin: '0px 0px -12% 0px' });
-    io.observe(head);
+    const head = $('#refHead'), count = $('#secCount'), home = head && head.closest('.view');
+    if (!head || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const text = count.textContent, n = S.length, rest = text.slice(String(n).length);
+    const rows = [...$('#cards').children];
+    let near = true, queued = false, lastN = -1;
+    const clamp = x => x < 0 ? 0 : x > 1 ? 1 : x;
+    function update() {
+      queued = false;
+      if (home.hidden || !near) return;
+      const vh = innerHeight, vw = innerWidth, span = Math.min(vh * .28, 260);
+      const hr = head.getBoundingClientRect();
+      const pr = rows.map(r => { const b = r.getBoundingClientRect(); return clamp((vh - b.top - (b.left / vw) * 70) / span); });
+      const ph = clamp((vh - hr.top) / span);
+      home.style.setProperty('--rh', ph.toFixed(3));
+      rows.forEach((r, i) => r.style.setProperty('--rp', pr[i].toFixed(3)));
+      const k = Math.round(n * (1 - Math.pow(1 - ph, 3)));
+      if (k !== lastN) { lastN = k; count.textContent = k + rest; }
+    }
+    const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    home.classList.add('ref-scrub');
+    addEventListener('scroll', request, { passive: true });
+    addEventListener('resize', request, { passive: true });
+    if ('IntersectionObserver' in window) {
+      const seen = new Set();
+      const io = new IntersectionObserver(es => {
+        es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+        near = seen.size > 0; request();
+      }, { rootMargin: '25% 0px' });
+      io.observe(head); io.observe($('#cards'));
+    }
+    revealReference.update = request;
+    request();
   }
 
   const THEMES = [

@@ -555,20 +555,15 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 }
 #toast { transition: transform .28s var(--ease), opacity .2s ease; }
 
-/* Home Reference reveal: plays once when the block first scrolls into view
- * (js/app.js revealReference). Rows use backwards fill so hover lift still
- * works once they have landed. */
+/* Home Reference reveal, scrubbed by scroll (js/app.js revealReference sets
+ * --rh on the view and --rp on each row, 0 to 1). It uses the separate
+ * translate/scale properties so the hover lift (transform) still works. */
 .home-h.big h2 { position: relative; padding-bottom: 10px; }
 .home-h.big h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 4px; border-radius: 99px; background: var(--acc-fill, var(--acc)); transform-origin: left; }
-.ref-pre #refHead, .ref-pre #cards a, .ref-pre #refHead h2::after { opacity: 0; }
-@keyframes ref-rise { from { opacity: 0; transform: translateY(18px); } }
-@keyframes ref-draw { from { transform: scaleX(0); } }
-@keyframes ref-row { from { opacity: 0; transform: translateY(14px) scale(.98); } }
-@keyframes ref-ico { 0% { transform: scale(.6) rotate(-12deg); } 70% { transform: scale(1.08) rotate(2deg); } }
-.ref-in #refHead { animation: ref-rise .5s var(--ease) backwards; }
-.ref-in #refHead h2::after { animation: ref-draw .6s var(--ease) .18s backwards; }
-.ref-in #cards a { animation: ref-row .46s var(--ease) backwards; animation-delay: calc(.22s + min(var(--i, 0), 14) * 45ms); }
-.ref-in #cards a .ico { animation: ref-ico .5s var(--ease) backwards; animation-delay: calc(.3s + min(var(--i, 0), 14) * 45ms); }
+.ref-scrub #refHead { opacity: var(--rh, 1); translate: 0 calc((1 - var(--rh, 1)) * 22px); }
+.ref-scrub #refHead h2::after { transform: scaleX(clamp(0, calc(var(--rh, 1) * 1.6 - .6), 1)); }
+.ref-scrub #cards a { opacity: var(--rp, 1); translate: 0 calc((1 - var(--rp, 1)) * 26px); scale: calc(.96 + var(--rp, 1) * .04); }
+.ref-scrub #cards a .ico { scale: calc(.6 + var(--rp, 1) * .4); rotate: calc((1 - var(--rp, 1)) * -14deg); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
