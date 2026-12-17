@@ -564,6 +564,8 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 .ref-scrub #refHead h2::after { transform: scaleX(clamp(0, calc(var(--rh, 1) * 1.6 - .6), 1)); }
 .ref-scrub #cards a { opacity: var(--rp, 1); translate: 0 calc((1 - var(--rp, 1)) * 26px); scale: calc(.96 + var(--rp, 1) * .04); }
 .ref-scrub #cards a .ico { scale: calc(.6 + var(--rp, 1) * .4); rotate: calc((1 - var(--rp, 1)) * -14deg); }
+.calc-scrub #calcList > .tile { opacity: var(--rp, 1); translate: 0 calc((1 - var(--rp, 1)) * 26px); scale: calc(.96 + var(--rp, 1) * .04); }
+.calc-scrub #calcList > .tile .ico { scale: calc(.6 + var(--rp, 1) * .4); rotate: calc((1 - var(--rp, 1)) * -14deg); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
