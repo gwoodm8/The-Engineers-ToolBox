@@ -255,17 +255,19 @@
   }
   // Search results typed into the box are shown without a hash change
   const searchOpen = () => !document.getElementById('results').hidden && location.hash !== '#search';
+  // On the Home screen itself the logo shows (there is nowhere further back
+  // to go); everywhere else on a phone it is the Back arrow.
+  const onHome = () => { const c = views.find(v => !v.hidden); return !!c && c.id === 'home' && !searchOpen(); };
   function updateBrand() {
-    const back = phone.matches;
-    const current = views.find(v => !v.hidden);
-    const stuck = back && depth() <= 1 && !searchOpen() && current && current.id === 'home';
+    const back = phone.matches && !onHome();
     brand.classList.toggle('is-back', back);
     brand.setAttribute('aria-label', back ? 'Back' : `${SITE} home`);
-    if (stuck) brand.setAttribute('aria-disabled', 'true'); else brand.removeAttribute('aria-disabled');
+    brand.removeAttribute('aria-disabled');
   }
   brand.addEventListener('click', e => {
     if (!phone.matches) return; // wide screens: plain link to #home
     e.preventDefault();
+    if (onHome()) { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
     if (searchOpen()) { q.value = ''; updateClear(); showView(lastView); }
     else if (depth() > 1) history.back();
     else go('home'); // opened straight onto a section: Back lands on home
