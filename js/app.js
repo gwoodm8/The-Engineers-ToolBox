@@ -128,8 +128,9 @@
   let recent = readList('tb-recent');
 
   const tile = (it, desc = it.desc) => `<a class="tile" href="#${it.id}"><span class="ico">${icon(it.icon)}</span><b>${esc(it.title)}</b><span>${esc(desc)}</span></a>`;
-  $('#cards').innerHTML = S.map(s => `<a href="#${s.id}"><span class="ico">${icon(s.id, 20)}</span><span>${esc(s.title)}</span><svg class="arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`).join('');
+  $('#cards').innerHTML = S.map((s, i) => `<a href="#${s.id}" style="--i:${i}"><span class="ico">${icon(s.id, 20)}</span><span>${esc(s.title)}</span><svg class="arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`).join('');
   $('#secCount').textContent = `${S.length} sections · tables, charts and calculators`;
+  revealReference();
 
   /* ---------- home: scroll-driven lathe ----------
    * The spindle turns with the scroll position and the carriage moves the tool
@@ -217,7 +218,8 @@
   const views = $$('.view');
   let pendingRow = null; // { table, row } to highlight after navigating from a search result
 
-  const NAV_FOR = { home: 'home', results: 'search', calcs: 'calcs', saved: 'saved' };
+  const NAV_FOR = { home: 'home', results: 'search', calcs: 'calcs', saved: 'saved', settings: 'settings' };
+  let shownId = null; // the view on screen, so only a real change animates
   function showView(id) {
     views.forEach(v => { v.hidden = v.id !== id; });
     // Sections and calculators keep the tab they were opened from (stored on the history entry)
@@ -232,6 +234,8 @@
     $('#status').hidden = !$('#searchIntro').hidden;
     if (id === 'results' && !q.value.trim()) { resultList.innerHTML = ''; none.hidden = true; }
     const v = document.getElementById(id);
+    if (shownId && shownId !== id) { v.classList.remove('v-in'); void v.offsetWidth; v.classList.add('v-in'); }
+    shownId = id;
     updateBrand();
     document.title = id === 'home' ? SITE : id === 'results' ? `Search · ${SITE}` : `${v.dataset.title} · ${SITE}`;
   }
@@ -273,7 +277,7 @@
     const el = hash && document.getElementById(hash);
     if (hash === 'search') view = 'results';
     else if (el && el.classList.contains('view') && el.id !== 'results') view = hash;
-    else if (el && el.closest('.sec')) { view = el.closest('.sec').id; target = el; }
+    else if (el && el.closest('.view')) { view = el.closest('.view').id; target = el; } // a part of a page, e.g. #theme in Settings
     if (q.value) { q.value = ''; updateClear(); }
     // A tab view sets the tab; anything else inherits the tab of the page it was opened from
     const tab = NAV_FOR[view] || (history.state && history.state.tab) || lastTab;
@@ -489,5 +493,59 @@
 
   // Each view starts at the top; the browser must not restore an old scroll position on reload
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  /* ---------- themes (colours live in css/styles.css under :root[data-theme=…]) ---------- */
+  // Home: the Reference block plays in once, the first time it scrolls into view.
+  // The heading rises, its accent bar draws across, the section count ticks up and
+  // the rows cascade in. Skipped (content just shows) under reduced motion.
+  function revealReference() {
+    const head = $('#refHead'), list = $('#cards'), count = $('#secCount');
+    if (!head || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const home = head.parentElement, text = count.textContent, n = S.length;
+    home.classList.add('ref-pre');
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      home.classList.replace('ref-pre', 'ref-in');
+      const t0 = performance.now(), rest = text.slice(String(n).length);
+      const tick = now => {
+        const t = Math.min(1, (now - t0) / 700), k = 1 - Math.pow(1 - t, 3);
+        count.textContent = Math.round(n * k) + rest;
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { rootMargin: '0px 0px -12% 0px' });
+    io.observe(head);
+  }
+
+  const THEMES = [
+    { k: 'daylight', name: 'Studio Daylight', mood: 'Off-white and lime: the original look, brightened.', c: { bg: '#f6f6f2', card: '#ffffff', fill: '#c6f432', ink: '#111111', tile: '#e8ebe1', body: '#3a3d3f' } },
+    { k: 'paper', name: 'Drafting Paper', mood: 'Warm paper and drafting blue, like a clean technical drawing.', c: { bg: '#f4f2ec', card: '#ffffff', fill: '#1f57b3', ink: '#1a1d22', tile: '#e3eaf4', body: '#4b5a6b' } },
+    { k: 'aluminium', name: 'Brushed Aluminium', mood: 'Cool machined greys with safety orange for anything you press.', c: { bg: '#e6e9ec', card: '#f8f9fa', fill: '#f26b1d', ink: '#14181d', tile: '#d5dbe1', body: '#56606b' } },
+    { k: 'green', name: 'Machine Green', mood: 'Pale sage and classic machine-tool green.', c: { bg: '#ecf0eb', card: '#ffffff', fill: '#2b6649', ink: '#17201a', tile: '#dce5da', body: '#3e6e56' } },
+    { k: 'slate', name: 'Slate Workshop', mood: 'The darker option: soft blue-grey with lime, never pure black.', c: { bg: '#2b3139', card: '#353c46', fill: '#c6f432', ink: '#f1f3f5', tile: '#232930', body: '#4a535e' } }
+  ];
+  const themeOf = k => THEMES.find(t => t.k === k) || THEMES[0];
+  const TICK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  $('#themeList').innerHTML = THEMES.map(t => `<label class="theme-opt"><input type="radio" name="theme" value="${t.k}">
+    <span class="tprev" aria-hidden="true" style="--p-bg:${t.c.bg};--p-card:${t.c.card};--p-fill:${t.c.fill};--p-ink:${t.c.ink};--p-tile:${t.c.tile};--p-body:${t.c.body}"><i class="t1"></i><i class="t2"></i><span class="tt"></span><span class="tc"><span></span><span></span></span></span>
+    <span class="tname">${esc(t.name)}${TICK}</span><span class="tmood">${esc(t.mood)}</span></label>`).join('');
+  function showTheme(k) {
+    const t = themeOf(k);
+    document.documentElement.dataset.theme = t.k;
+    $('meta[name=theme-color]').setAttribute('content', t.c.bg);
+    $('#themeName').textContent = t.name;
+    $$('input[name=theme]').forEach(i => { i.checked = i.value === t.k; });
+    return t;
+  }
+  $('#themeList').addEventListener('change', e => {
+    if (e.target.name !== 'theme') return;
+    document.documentElement.classList.add('theme-fade'); // cross-fade the colours, then drop the rule
+    clearTimeout(showTheme.fade); showTheme.fade = setTimeout(() => document.documentElement.classList.remove('theme-fade'), 450);
+    const t = showTheme(e.target.value);
+    try { localStorage.setItem('tb-theme', t.k); } catch (err) { /* private mode: applies for this visit only */ }
+    toast(`Theme: ${t.name}`);
+  });
+  showTheme(document.documentElement.dataset.theme);
+
   route();
 }

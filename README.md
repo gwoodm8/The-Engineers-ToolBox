@@ -49,7 +49,7 @@ Navigation uses the URL hash, so the browser's Back and Forward buttons work and
 - **Print:** **Print section** prints the section you're viewing, without menus, buttons or calculators. Each table also has its own **Print** button. Choose *Save as PDF* in the print dialog to download it.
 - **Copy CSV:** copies a table to the clipboard so you can paste it into a spreadsheet.
 - **Inputs:** calculators accept decimals and fractions (`0.375`, `3/8`, `1-1/4`).
-- **Theme:** "Studio": off-white, black and lime, with the Inter and Inter Tight fonts (stored in `fonts/`, so nothing loads from Google). Light by default; it switches to dark when the device is in dark mode. To force one, add `data-theme="dark"` or `data-theme="light"` to the `<html>` tag.
+- **Themes:** five, picked in **Settings** (`#settings`, the fifth tab in the bottom bar and header; also linked from the bottom of Home and the footer): Studio Daylight (the default), Drafting Paper, Brushed Aluminium, Machine Green and Slate Workshop (the darker one). The choice is kept on the device (`localStorage` key `tb-theme`). Until someone picks, a device in dark mode gets Slate Workshop. Fonts are stored in `fonts/` (Inter, Inter Tight, IBM Plex Sans, Archivo), so nothing loads from Google.
 - **Hosting:** double-click `index.html`, or put the folder on any static host (GitHub Pages, Netlify, an internal web server, a USB stick). It makes no network requests to other sites. Offline caching and install only work when it's served over HTTPS (or `localhost`), not from a double-clicked file.
 
 ## Files
@@ -70,7 +70,7 @@ fonts/            Inter and Inter Tight (latin, variable weight; SIL Open Font L
 ## Customising
 
 ### Change the look
-Edit the variables at the top of `css/styles.css`. `--acc` is the accent for text and lines, `--acc-fill` the lime used for filled buttons and tiles. There are two sets: light (the default) and dark.
+Each theme is a block of variables at the top of `css/styles.css`: `:root` is Studio Daylight and `:root[data-theme=paper|aluminium|slate|green]` are the others. `--acc` is the accent for text and lines, `--acc-fill` the colour for filled buttons (with `--acc-ink` on top), `--tile` the lathe panel and `--lw-*` the lathe itself. To add a theme, add a block, add it to `THEMES` in `js/app.js` (name, description and preview colours) and to the colour list in the small script in the `<head>` of `index.html`.
 
 ### Edit or add a table
 Each section in `WR.sections` (in `js/data.js`) holds a list of blocks. A table looks like this:

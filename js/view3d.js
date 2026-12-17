@@ -230,9 +230,23 @@
     const init = opts.view || VIEWS.iso, views = Object.assign({}, VIEWS, { iso: init });
     let yaw = init[0], pitch = init[1], zoom = 1, M = null, ctrx = [0, 0, 0], radius = 1, img, zb, px32, raf = 0, label = '';
 
-    function setView(k) { [yaw, pitch] = views[k] || init; draw(); }
+    // Preset views glide there (shortest way round) unless the visitor asked for reduced motion
+    let tween = 0, shown = '';
+    function setView(k) {
+      const [ty, tp] = views[k] || init;
+      cancelAnimationFrame(tween);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { yaw = ty; pitch = tp; draw(); return; }
+      const y0 = yaw, p0 = pitch, dy = Math.atan2(Math.sin(ty - y0), Math.cos(ty - y0)), t0 = performance.now();
+      const step = now => {
+        const t = Math.min(1, (now - t0) / 450), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        yaw = y0 + dy * e; pitch = p0 + (tp - p0) * e; draw();
+        if (t < 1) tween = requestAnimationFrame(step);
+      };
+      tween = requestAnimationFrame(step);
+    }
     function set(m, text, aria) {
       M = m; label = aria || text || '';
+      if (text !== shown) { shown = text; cv.classList.remove('m-in'); void cv.offsetWidth; cv.classList.add('m-in'); } // a new model settles in
       cap.textContent = text || '';
       cv.setAttribute('aria-label', label + '. Drag to rotate, scroll or pinch to zoom.');
       let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -323,7 +337,7 @@
 
     // interaction
     const pts = new Map(); let pinch = 0;
-    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) pinch = spread(); });
+    cv.addEventListener('pointerdown', e => { cancelAnimationFrame(tween); cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) pinch = spread(); });
     cv.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) return;
       const [ox, oy] = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);

@@ -302,7 +302,7 @@ window.WR = window.WR || {};
   /* ---------- decoder output ---------- */
   function renderDecoded(r, summary, extra) {
     if (!r) return H.hint('Type a code, or pick an example.');
-    const strip = `<div class="strip">${r.parts.map(p => `<a class="cell${p.bad ? ' bad' : ''}" href="#${p.href}" title="${esc(p.title)}"><b>${esc(p.code)}</b><span>${p.n}</span><small>${esc(p.title)}</small></a>`).join('')}</div>`;
+    const strip = `<div class="strip">${r.parts.map((p, i) => `<a class="cell${p.bad ? ' bad' : ''}" style="--i:${i}" href="#${p.href}" title="${esc(p.title)}"><b>${esc(p.code)}</b><span>${p.n}</span><small>${esc(p.title)}</small></a>`).join('')}</div>`;
     const rows = r.parts.map(p => `<tr><td data-l="Position"><a href="#${p.href}">${p.n} · ${esc(p.title)}</a></td><td data-l="Code" class="n">${esc(p.code)}</td><td data-l="Meaning">${esc(p.meaning)}</td></tr>`).join('');
     let h = (r.parts.length ? strip : '') + (summary ? `<p class="sum">${esc(summary)}</p>` : '') + extra;
     if (r.parts.length) h += `<div class="tw"><table class="stack"><thead><tr><th>Position</th><th>Code</th><th>Meaning</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -313,13 +313,21 @@ window.WR = window.WR || {};
   const exampleChips = list => `<p class="try">Examples: ${list.map(c => `<button type="button" class="chip" data-code="${esc(c)}">${esc(c)}</button>`).join('')}</p>`;
   const codeInput = (label, value, ph) => `<div class="fields"><label class="f wide"><span>${label}</span><input name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(value)}" placeholder="${esc(ph)}"></label></div>`;
   function wireDecoder(root, render) {
+    // Cells settle in when they change; ones that read the same as before stay still, so typing is calm
+    let before = [];
+    const run = () => {
+      render();
+      const cells = [...root.querySelectorAll('.strip .cell')], now = cells.map(c => c.textContent);
+      cells.forEach((c, i) => { if (before[i] === now[i]) c.classList.add('still'); });
+      before = now;
+    };
     root.addEventListener('click', e => {
       const b = e.target.closest('[data-code]');
-      if (b) { H.get(root, 'code').value = b.dataset.code; render(); }
+      if (b) { H.get(root, 'code').value = b.dataset.code; run(); }
     });
     // 'input' only: re-rendering on 'change' (fired on blur) would replace a link the user is tapping
-    root.addEventListener('input', render);
-    render();
+    root.addEventListener('input', run);
+    run();
   }
 
   const INS_EX = ['CNMG 120408-PM', 'DCMT 11T304-MF', 'TNMG 160404', 'VBMT 160404', 'WNMG 080408', 'SNMG 120412', 'CCGT 09T302-AL', 'RCMT 10T3M0', 'CNMG 432'];
