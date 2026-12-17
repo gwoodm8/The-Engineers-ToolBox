@@ -522,3 +522,55 @@ tr.flash td { animation: flash 2.4s ease-out; }
   .tname { font-size: 15px; padding: 0 2px; }
   .tmood { margin: -4px 2px 0; font-size: 13px; }
 }
+
+/* ---------- motion ----------
+ * Short, soft and only where something changes: pages fade up, the active
+ * tab's pill grows in, cards lift under the pointer, decoder cells and 3D
+ * models settle in, 3D view buttons glide the camera, and theme changes
+ * cross-fade. Everything is switched off under prefers-reduced-motion. */
+:root { --ease: cubic-bezier(.2, .7, .2, 1); }
+@keyframes view-in { from { opacity: 0; transform: translateY(10px); } }
+.view.v-in { animation: view-in .34s var(--ease); }
+
+.appnav a, .appnav svg { transition: background-color .22s ease, color .22s ease; }
+@keyframes pill-in { from { transform: scaleX(.55); opacity: .4; } }
+@media (max-width: 899px) { .appnav a.on svg { animation: pill-in .3s var(--ease); } }
+
+@media (hover: hover) {
+  .reflist a, .tile, .recent a, .fit, .theme-opt { transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s ease; }
+  .reflist a:hover, .tile:hover, .recent a:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+  .fit:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+}
+.btn, .chip, .fit, .appnav a, .reflist a, .tile, .recent a { -webkit-tap-highlight-color: transparent; }
+.btn, .chip { transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease; }
+.btn:active, .chip:active, .fit:active, .appnav a:active, .reflist a:active, .tile:active, .recent a:active { transform: scale(.97); }
+
+@keyframes cell-in { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+.strip .cell:not(.still) { animation: cell-in .32s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes model-in { from { opacity: 0; transform: scale(.93); } }
+.v3d canvas.m-in { animation: model-in .5s var(--ease); }
+
+html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
+  transition: background-color .4s ease, color .4s ease, border-color .4s ease, box-shadow .4s ease, fill .4s ease, stop-color .4s ease !important;
+}
+#toast { transition: transform .28s var(--ease), opacity .2s ease; }
+
+/* Home Reference reveal: plays once when the block first scrolls into view
+ * (js/app.js revealReference). Rows use backwards fill so hover lift still
+ * works once they have landed. */
+.home-h.big h2 { position: relative; padding-bottom: 10px; }
+.home-h.big h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 4px; border-radius: 99px; background: var(--acc-fill, var(--acc)); transform-origin: left; }
+.ref-pre #refHead, .ref-pre #cards a, .ref-pre #refHead h2::after { opacity: 0; }
+@keyframes ref-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes ref-draw { from { transform: scaleX(0); } }
+@keyframes ref-row { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@keyframes ref-ico { 0% { transform: scale(.6) rotate(-12deg); } 70% { transform: scale(1.08) rotate(2deg); } }
+.ref-in #refHead { animation: ref-rise .5s var(--ease) backwards; }
+.ref-in #refHead h2::after { animation: ref-draw .6s var(--ease) .18s backwards; }
+.ref-in #cards a { animation: ref-row .46s var(--ease) backwards; animation-delay: calc(.22s + min(var(--i, 0), 14) * 45ms); }
+.ref-in #cards a .ico { animation: ref-ico .5s var(--ease) backwards; animation-delay: calc(.3s + min(var(--i, 0), 14) * 45ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .btn:active, .chip:active, .fit:active, .appnav a:active, .reflist a:active, .tile:active, .recent a:active { transform: none; }
+}
