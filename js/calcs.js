@@ -261,21 +261,69 @@ window.WR = window.WR || {};
   /* ---------- tap drill ---------- */
   C.tapdrill = {
     title: 'Tap drill for any thread percentage',
+    // Inch threads can take the major Ø as a decimal (0.25, also 1/4 typed) or
+    // as a stacked fraction (optional whole inches, numerator over denominator)
+    // that is quicker to enter on a phone's number pad.
     html: `<div class="fields">
       ${select('Thread system', 'sys', [['m', 'Metric (pitch in mm)'], ['i', 'Inch (TPI)']], 'm')}
-      ${field('<span class="u-d">Major Ø (mm)</span>', 'd', '10')}
+      <div class="f dmode" hidden><span id="tdm">Enter Ø as</span><div class="seg" role="radiogroup" aria-labelledby="tdm">
+        <label><input type="radio" name="dm" value="dec"><span>Decimal</span></label>
+        <label><input type="radio" name="dm" value="frac" checked><span>Fraction</span></label>
+      </div></div>
+      <span class="f-dec">${field('<span class="u-d">Major Ø (mm)</span>', 'd', '10')}</span>
+      <div class="f f-frac" hidden><span>Major Ø (in)</span><div class="frac">
+        <input name="dw" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Whole inches">
+        <div class="fr-st"><input name="dn" type="text" inputmode="numeric" autocomplete="off" value="1" aria-label="Numerator"><i aria-hidden="true"></i><input name="dd" type="text" inputmode="numeric" autocomplete="off" value="4" aria-label="Denominator"></div>
+        <output class="fr-eq" aria-live="polite"></output>
+      </div></div>
       ${field('<span class="u-p">Pitch (mm)</span>', 'p', '1.5')}
       ${field('Thread engagement %', 'pct', '75')}
     </div>${out}`,
     init(root) {
+      const dm = () => root.querySelector('[name=dm]:checked').value;
+      const fracVal = () => {
+        const w = get(root, 'dw').value.trim() === '' ? 0 : parseNum(get(root, 'dw').value);
+        const n = parseNum(get(root, 'dn').value), d = parseNum(get(root, 'dd').value);
+        return w >= 0 && n >= 0 && d > 0 ? w + n / d : NaN;
+      };
+      const toFrac = x => { // nearest 1/64, reduced
+        let w = Math.floor(x), n = Math.round((x - w) * 64), d = 64;
+        if (n === 64) { w++; n = 0; }
+        while (n && n % 2 === 0) { n /= 2; d /= 2; }
+        return [w ? String(w) : '', String(n || 0), String(n ? d : 1)];
+      };
+      const layout = () => {
+        const inch = get(root, 'sys').value === 'i', frac = inch && dm() === 'frac';
+        root.querySelector('.dmode').hidden = !inch;
+        root.querySelector('.f-dec').hidden = frac;
+        root.querySelector('.f-frac').hidden = !frac;
+      };
+      // Fraction is the default every time the page is opened; Decimal is a tap away.
+      const useFraction = () => {
+        const f = root.querySelector('[name=dm][value=frac]');
+        if (!f.checked) { f.checked = true; f.dispatchEvent(new Event('change', { bubbles: true })); }
+      };
+      useFraction();
+      addEventListener('hashchange', () => { if (location.hash === '#calc-tapdrill') useFraction(); });
       get(root, 'sys').addEventListener('change', () => {
         const m = get(root, 'sys').value === 'm';
         root.querySelector('.u-d').textContent = m ? 'Major Ø (mm)' : 'Major Ø (in)';
         root.querySelector('.u-p').textContent = m ? 'Pitch (mm)' : 'Threads per inch';
-        get(root, 'd').value = m ? '10' : '1/4'; get(root, 'p').value = m ? '1.5' : '20';
+        get(root, 'd').value = m ? '10' : '0.25'; get(root, 'p').value = m ? '1.5' : '20';
+        get(root, 'dw').value = ''; get(root, 'dn').value = '1'; get(root, 'dd').value = '4';
+        layout();
       });
+      root.querySelectorAll('[name=dm]').forEach(r => r.addEventListener('change', () => {
+        // carry the size across when switching
+        if (dm() === 'frac') { const x = val(root, 'd'); if (x > 0) { const [w, n, d] = toFrac(x); get(root, 'dw').value = w; get(root, 'dn').value = n; get(root, 'dd').value = d; } }
+        else { const x = fracVal(); if (x > 0) get(root, 'd').value = String(+x.toFixed(4)); }
+        layout();
+      }));
+      layout();
       live(root, () => {
-        const m = get(root, 'sys').value === 'm', D = val(root, 'd'), p0 = val(root, 'p'), pct = val(root, 'pct');
+        const m = get(root, 'sys').value === 'm', useFrac = !m && dm() === 'frac';
+        const D = useFrac ? fracVal() : val(root, 'd'), p0 = val(root, 'p'), pct = val(root, 'pct');
+        if (useFrac) root.querySelector('.fr-eq').textContent = D > 0 ? `= ${D.toFixed(4)}″` : '= ?';
         if (!(D > 0 && p0 > 0 && pct > 0)) { show(root, hint('Enter diameter, pitch and percentage.')); return; }
         const Dmm = m ? D : D * IN, P = m ? p0 : IN / p0;
         const drill = Dmm - 0.01299 * pct * P;

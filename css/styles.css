@@ -244,6 +244,30 @@ td small { display: block; color: var(--mute); font-size: 13px; font-weight: 400
 .f input { font-family: var(--mono); }
 .f input:focus, .f select:focus { border-color: var(--ink); outline: none; box-shadow: 0 0 0 3px var(--acc-soft); }
 .swap { font-size: 20px; }
+.f-dec { display: contents; }
+.f-dec[hidden] { display: none; }
+/* Segmented two-way choice (tap drill: decimal or fraction entry) */
+.seg { display: grid; grid-template-columns: 1fr 1fr; height: 44px; padding: 3px; gap: 3px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.seg label { position: relative; display: grid; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: grid; place-items: center; border-radius: 9px; font: 600 14px var(--sans); color: var(--mute); transition: background-color .18s ease, color .18s ease; }
+.seg input:checked + span { background: var(--acc-fill); color: var(--acc-ink); }
+.seg input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 1px; }
+/* Stacked fraction entry: [whole]  numerator / denominator  = decimal */
+.frac { display: flex; align-items: center; gap: 10px; }
+.frac > input { width: 3.2em; flex: none; text-align: center; padding: 0 4px; }
+.fr-st { display: grid; gap: 5px; width: 4.6em; flex: none; }
+.fr-st input { height: 40px; text-align: center; padding: 0 4px; }
+.fr-st i { display: block; height: 2px; border-radius: 2px; background: var(--ink); }
+.fr-eq { font: 600 15px var(--mono); color: var(--ink); white-space: nowrap; }
+.f-frac { grid-column: span 2; }
+@media (max-width: 599px) {
+  .f-frac { grid-column: 1 / -1; }
+  .frac > input { width: 4em; height: 48px; }
+  .fr-st { width: 5.4em; }
+  .fr-st input { height: 46px; }
+  .fr-eq { font-size: 17px; }
+}
 .out { margin-top: 14px; display: grid; gap: 2px; }
 .out > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); flex-wrap: wrap; }
 .out > div span { color: var(--mute); font-size: 14px; }
