@@ -228,14 +228,32 @@ window.WR = window.WR || {};
       live(root, () => {
         const v = val(root, 'v'); if (!(v > 0)) { show(root, hint('Enter a diameter.')); return; }
         const inch = get(root, 'u').value === 'mm' ? v / IN : v, s = get(root, 's').value;
-        const list = WR.drills.filter(d => !s || s.split(',').includes(d.series))
-          .map(d => ({ d, e: d.inch - inch })).sort((a, b) => Math.abs(a.e) - Math.abs(b.e)).slice(0, 8);
-        if (!list.length) { show(root, hint('No drills in that series.')); return; }
-        const b = list[0].d;
+        const mm = get(root, 'u').value === 'mm';
+        const all = WR.drills.filter(d => !s || s.split(',').includes(d.series)).map(d => ({ d, e: d.inch - inch }));
+        if (!all.length) { show(root, hint('No drills in that series.')); return; }
+        // Ladder: the four nearest larger drills above, the entered size in the
+        // middle (highlighted; drills that match it exactly sit there), the four
+        // nearest smaller drills below. Largest at the top throughout.
+        // Around it, metric drills are limited to the common 0.5 mm steps
+        // (6.0, 6.5, 7.0 …); inch drills are all kept. A metric drill that
+        // matches the entered size exactly still takes the middle row.
+        const tol = 0.0005 / IN, byDesc = (x, y) => y.d.inch - x.d.inch;
+        const half = d => { const h = d.inch * IN * 2; return Math.abs(h - Math.round(h)) < 0.002; };
+        const same = all.filter(x => Math.abs(x.e) <= tol);
+        const pool = all.filter(x => x.d.series !== 'Metric' || half(x.d));
+        if (!same.length && !pool.length) { show(root, hint('No drills in that series.')); return; }
+        const above = pool.filter(x => x.e > tol).sort((x, y) => x.e - y.e).slice(0, 4).sort(byDesc);
+        const below = pool.filter(x => x.e < -tol).sort((x, y) => y.e - x.e).slice(0, 4).sort(byDesc);
+        const b = same.concat(pool).reduce((x, y) => Math.abs(y.e) < Math.abs(x.e) ? y : x).d;
+        const diff = e => Math.abs(e) <= tol ? 'Exact' : `${e >= 0 ? '+' : '−'}${Math.abs(e * IN).toFixed(3)} mm`;
+        const tr = ({ d, e }, cls = '') => `<tr${cls}><td>${esc(d.name)}</td><td>${d.series}</td><td class="n">${d.inch.toFixed(4)}</td><td class="n">${(d.inch * IN).toFixed(3)}</td><td class="n">${diff(e)}</td></tr>`;
+        const you = ' class="you" aria-current="true"';
+        const mid = same.length ? same.map(x => tr(x, you)).join('')
+          : `<tr${you}><td>${esc(get(root, 'v').value.trim())}${mm ? ' mm' : '″'}</td><td>Your size</td><td class="n">${inch.toFixed(4)}</td><td class="n">${(inch * IN).toFixed(3)}</td><td class="n">—</td></tr>`;
         show(root, row('Closest', `${esc(b.name)} <small>${b.series}</small>`, true) +
-          `<div class="tw"><table><thead><tr><th>Drill</th><th>Series</th><th>Inch</th><th>mm</th><th>Difference</th></tr></thead><tbody>${
-            list.map(({ d, e }) => `<tr><td>${esc(d.name)}</td><td>${d.series}</td><td class="n">${d.inch.toFixed(4)}</td><td class="n">${(d.inch * IN).toFixed(3)}</td><td class="n">${e >= 0 ? '+' : '−'}${Math.abs(e * IN).toFixed(3)} mm</td></tr>`).join('')
-          }</tbody></table></div>`);
+          `<div class="tw"><table class="ladder"><thead><tr><th>Drill</th><th>Series</th><th>Inch</th><th>mm</th><th>Difference</th></tr></thead><tbody>${
+            above.map(x => tr(x, ' class="up"')).join('') + mid + below.map(x => tr(x, ' class="down"')).join('')
+          }</tbody></table></div><p class="ladder-key"><span>▲ Larger drills above</span><span>▼ Smaller below</span></p>`);
       });
     }
   };
