@@ -489,5 +489,34 @@
 
   // Each view starts at the top; the browser must not restore an old scroll position on reload
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  /* ---------- themes (colours live in css/styles.css under :root[data-theme=…]) ---------- */
+  const THEMES = [
+    { k: 'daylight', name: 'Studio Daylight', mood: 'Off-white and lime: the original look, brightened.', c: { bg: '#f6f6f2', card: '#ffffff', fill: '#c6f432', ink: '#111111', tile: '#e8ebe1', body: '#3a3d3f' } },
+    { k: 'paper', name: 'Drafting Paper', mood: 'Warm paper and drafting blue, like a clean technical drawing.', c: { bg: '#f4f2ec', card: '#ffffff', fill: '#1f57b3', ink: '#1a1d22', tile: '#e3eaf4', body: '#4b5a6b' } },
+    { k: 'aluminium', name: 'Brushed Aluminium', mood: 'Cool machined greys with safety orange for anything you press.', c: { bg: '#e6e9ec', card: '#f8f9fa', fill: '#f26b1d', ink: '#14181d', tile: '#d5dbe1', body: '#56606b' } },
+    { k: 'green', name: 'Machine Green', mood: 'Pale sage and classic machine-tool green.', c: { bg: '#ecf0eb', card: '#ffffff', fill: '#2b6649', ink: '#17201a', tile: '#dce5da', body: '#3e6e56' } },
+    { k: 'slate', name: 'Slate Workshop', mood: 'The darker option: soft blue-grey with lime, never pure black.', c: { bg: '#2b3139', card: '#353c46', fill: '#c6f432', ink: '#f1f3f5', tile: '#232930', body: '#4a535e' } }
+  ];
+  const themeOf = k => THEMES.find(t => t.k === k) || THEMES[0];
+  const TICK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  $('#themeList').innerHTML = THEMES.map(t => `<label class="theme-opt"><input type="radio" name="theme" value="${t.k}">
+    <span class="tprev" aria-hidden="true" style="--p-bg:${t.c.bg};--p-card:${t.c.card};--p-fill:${t.c.fill};--p-ink:${t.c.ink};--p-tile:${t.c.tile};--p-body:${t.c.body}"><i class="t1"></i><i class="t2"></i><span class="tt"></span><span class="tc"><span></span><span></span></span></span>
+    <span class="tname">${esc(t.name)}${TICK}</span><span class="tmood">${esc(t.mood)}</span></label>`).join('');
+  function showTheme(k) {
+    const t = themeOf(k);
+    document.documentElement.dataset.theme = t.k;
+    $('meta[name=theme-color]').setAttribute('content', t.c.bg);
+    $('#themeName').textContent = t.name;
+    $$('input[name=theme]').forEach(i => { i.checked = i.value === t.k; });
+    return t;
+  }
+  $('#themeList').addEventListener('change', e => {
+    if (e.target.name !== 'theme') return;
+    const t = showTheme(e.target.value);
+    try { localStorage.setItem('tb-theme', t.k); } catch (err) { /* private mode: applies for this visit only */ }
+    toast(`Theme: ${t.name}`);
+  });
+  showTheme(document.documentElement.dataset.theme);
+
   route();
 }

@@ -6,8 +6,12 @@
 <title>The Engineer’s Toolbox</title>
 <meta name="claude:search" content="A searchable digital reference for machinists and fabricators: unit conversions, drill and tap drill charts, thread data, speeds and feeds, tapers, keyways, material weights, hardness, sheet gauges, G-code, bolt torque, and ISO carbide insert and tool holder code decoders. Light, modern layout in off-white, black and lime, with a scroll-driven lathe animation on the home page, and a bottom tab bar on phones (Home, Search, Calculators, Saved), starred favourites and recently used tools, works offline and installs to the home screen, a search that lists matching table rows and jumps to them, and built-in calculators for RPM, feeds, tap drills, triangles, bolt circles, weights, bends and torque. Like a pocket machinist's handbook or shop reference chart.">
 <meta name="description" content="The Engineer’s Toolbox: a fast, searchable workshop reference for machinists, fabricators and apprentices: tables and calculators for threads, drills, speeds and feeds, tapers, materials and more.">
-<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0c0b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f6f2">
+<script>/* theme before first paint: saved choice, else Slate on a dark device, else Daylight */
+(function () { var k, c = { daylight: '#f6f6f2', paper: '#f4f2ec', aluminium: '#e6e9ec', slate: '#2b3139', green: '#ecf0eb' };
+  try { k = localStorage.getItem('tb-theme'); } catch (e) {}
+  if (!c[k]) k = matchMedia('(prefers-color-scheme: dark)').matches ? 'slate' : 'daylight';
+  document.documentElement.dataset.theme = k; document.querySelector('meta[name=theme-color]').content = c[k]; })();</script>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -54,7 +58,7 @@
       <svg viewBox="96 120 776 366" role="img" aria-label="A centre lathe turning a steel bar. Scroll down and the chuck spins while the carriage moves the tool toward the chuck.">
         <defs>
           <linearGradient id="lwSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f8f88"/><stop offset=".3" stop-color="#f4f4ef"/><stop offset=".6" stop-color="#c4c4bc"/><stop offset="1" stop-color="#66665f"/></linearGradient>
-          <linearGradient id="lwGuard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3b37"/><stop offset="1" stop-color="#262624"/></linearGradient>
+          <linearGradient id="lwGuard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--lw-guard1)"/><stop offset="1" style="stop-color: var(--lw-guard2)"/></linearGradient>
           <linearGradient id="lwPanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2ed"/><stop offset="1" stop-color="#d4d4cd"/></linearGradient>
           <clipPath id="lwClip"><rect id="lwClipFull" x="336" y="172" width="354" height="36"/><rect x="336" y="180" width="384" height="20"/></clipPath>
         </defs>
@@ -64,14 +68,14 @@
         <rect x="298" y="134" width="526" height="7" rx="2" fill="#4a4a44"/>
         <!-- stand: graphite cabinets, bed beam and chip tray -->
         <rect x="290" y="306" width="432" height="26" fill="#232320"/>
-        <rect x="290" y="330" width="432" height="54" rx="3" fill="#34342f"/>
-        <rect x="145" y="324" width="200" height="138" rx="4" fill="#34342f"/>
+        <rect x="290" y="330" width="432" height="54" rx="3" style="fill: var(--lw-body)"/>
+        <rect x="145" y="324" width="200" height="138" rx="4" style="fill: var(--lw-body)"/>
         <rect x="300" y="384" width="42" height="64" fill="#1a1a18"/>
         <rect x="195" y="380" width="56" height="62" rx="3" fill="#262623"/>
         <path d="M201 390h44M201 399h44M201 408h44M201 417h44M201 426h44M201 435h44" stroke="#4a4a44" stroke-width="3"/>
-        <rect x="704" y="328" width="154" height="148" rx="4" fill="#34342f"/>
+        <rect x="704" y="328" width="154" height="148" rx="4" style="fill: var(--lw-body)"/>
         <rect x="716" y="368" width="128" height="94" rx="3" fill="none" stroke="#45453f" stroke-width="2"/>
-        <rect x="108" y="132" width="52" height="320" rx="4" fill="#34342f"/>
+        <rect x="108" y="132" width="52" height="320" rx="4" style="fill: var(--lw-body)"/>
         <rect x="114" y="168" width="22" height="40" rx="2" fill="#e9e9e3"/>
         <!-- bed ways -->
         <rect x="284" y="240" width="560" height="14" fill="#3c3c37"/>
@@ -145,6 +149,7 @@
     <div id="homeRecent"></div>
     <div class="home-h big"><h2>Reference</h2><p id="secCount"></p></div>
     <nav class="reflist" id="cards" aria-label="All sections"></nav>
+    <nav class="reflist theme-row" aria-label="Appearance"><a href="#theme"><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1.3-1.7-1.3-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.3 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></span><span>Theme · <span id="themeName">Studio Daylight</span></span><svg class="arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></nav>
     </div>
 
     <section class="view results" id="results" hidden aria-labelledby="results-h">
@@ -168,12 +173,17 @@
       <div id="savedList"></div>
     </div>
 
+    <div class="view" id="theme" data-title="Theme" hidden>
+      <header class="page-h"><h1>Theme</h1><p>Choose how the toolbox looks. It changes straight away and is kept on this device.</p></header>
+      <div class="themes" id="themeList" role="radiogroup" aria-label="Theme"></div>
+    </div>
+
     <div id="sections"></div>
 
     <footer class="foot">
       <h2>Disclaimer</h2>
       <p>The Engineer’s Toolbox is compiled from widely published engineering practice for convenience. All values, especially speeds, feeds and torques, are approximate and for guidance only. Standards are revised, materials and tools vary, and machines differ. Always check the current ISO, ANSI, ASME, BS or DIN standard, your tool and fastener manufacturer’s data, and your machine’s manual. Nothing here replaces a qualified engineer’s judgement on safety-critical work.</p>
-      <p>Tip: press <kbd>/</kbd> to search. <b>Print section</b> prints the page you are looking at; choose “Save as PDF” in the print dialog to keep a copy.</p>
+      <p><a href="#theme">Change the theme</a> · Tip: press <kbd>/</kbd> to search. <b>Print section</b> prints the page you are looking at; choose “Save as PDF” in the print dialog to keep a copy.</p>
     </footer>
   </main>
 </div>
