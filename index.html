@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Engineer’s Toolbox</title>
-<meta name="claude:search" content="A searchable digital reference for machinists and fabricators: unit conversions, drill and tap drill charts, thread data, speeds and feeds, tapers, keyways, material weights, hardness, sheet gauges, G-code, bolt torque, and ISO carbide insert and tool holder code decoders. Light, modern layout in off-white, black and lime, with a scroll-driven lathe animation on the home page, and a bottom tab bar on phones (Home, Search, Calculators, Saved), starred favourites and recently used tools, works offline and installs to the home screen, a search that lists matching table rows and jumps to them, and built-in calculators for RPM, feeds, tap drills, triangles, bolt circles, weights, bends and torque. Like a pocket machinist's handbook or shop reference chart.">
+<meta name="claude:search" content="A searchable digital reference for machinists and fabricators: unit conversions, drill and tap drill charts, thread data, speeds and feeds, tapers, keyways, material weights, hardness, sheet gauges, G-code, bolt torque, and ISO carbide insert and tool holder code decoders. Light, modern layout in off-white, black and lime, with a scroll-driven lathe animation on the home page, and a bottom tab bar on phones (Home, Search, Calculators, Saved, Settings), five colour themes, starred favourites and recently used tools, works offline and installs to the home screen, a search that lists matching table rows and jumps to them, and built-in calculators for RPM, feeds, tap drills, triangles, bolt circles, weights, bends and torque. Like a pocket machinist's handbook or shop reference chart.">
 <meta name="description" content="The Engineer’s Toolbox: a fast, searchable workshop reference for machinists, fabricators and apprentices: tables and calculators for threads, drills, speeds and feeds, tapers, materials and more.">
 <meta name="theme-color" content="#f6f6f2">
 <script>/* theme before first paint: saved choice, else Slate on a dark device, else Daylight */
@@ -38,6 +38,7 @@
     <a href="#search" data-nav="search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Search</a>
     <a href="#calcs" data-nav="calcs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>Calcs</a>
     <a href="#saved" data-nav="saved"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>Saved</a>
+    <a href="#settings" data-nav="settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
   </nav>
   <div class="search" role="search">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -149,7 +150,7 @@
     <div id="homeRecent"></div>
     <div class="home-h big"><h2>Reference</h2><p id="secCount"></p></div>
     <nav class="reflist" id="cards" aria-label="All sections"></nav>
-    <nav class="reflist theme-row" aria-label="Appearance"><a href="#theme"><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1.3-1.7-1.3-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.3 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></span><span>Theme · <span id="themeName">Studio Daylight</span></span><svg class="arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></nav>
+    <nav class="reflist theme-row" aria-label="Appearance"><a href="#settings"><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1.3-1.7-1.3-3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.3 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></span><span>Theme · <span id="themeName">Studio Daylight</span></span><svg class="arr" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></nav>
     </div>
 
     <section class="view results" id="results" hidden aria-labelledby="results-h">
@@ -173,9 +174,12 @@
       <div id="savedList"></div>
     </div>
 
-    <div class="view" id="theme" data-title="Theme" hidden>
-      <header class="page-h"><h1>Theme</h1><p>Choose how the toolbox looks. It changes straight away and is kept on this device.</p></header>
-      <div class="themes" id="themeList" role="radiogroup" aria-label="Theme"></div>
+    <div class="view" id="settings" data-title="Settings" hidden>
+      <header class="page-h"><h1>Settings</h1><p>Kept on this device only.</p></header>
+      <section class="set-group" aria-labelledby="theme">
+        <div class="home-h"><h2 id="theme">Theme</h2><p>Changes straight away.</p></div>
+        <div class="themes" id="themeList" role="radiogroup" aria-label="Theme"></div>
+      </section>
     </div>
 
     <div id="sections"></div>
@@ -183,7 +187,7 @@
     <footer class="foot">
       <h2>Disclaimer</h2>
       <p>The Engineer’s Toolbox is compiled from widely published engineering practice for convenience. All values, especially speeds, feeds and torques, are approximate and for guidance only. Standards are revised, materials and tools vary, and machines differ. Always check the current ISO, ANSI, ASME, BS or DIN standard, your tool and fastener manufacturer’s data, and your machine’s manual. Nothing here replaces a qualified engineer’s judgement on safety-critical work.</p>
-      <p><a href="#theme">Change the theme</a> · Tip: press <kbd>/</kbd> to search. <b>Print section</b> prints the page you are looking at; choose “Save as PDF” in the print dialog to keep a copy.</p>
+      <p><a href="#settings">Settings and theme</a> · Tip: press <kbd>/</kbd> to search. <b>Print section</b> prints the page you are looking at; choose “Save as PDF” in the print dialog to keep a copy.</p>
     </footer>
   </main>
 </div>

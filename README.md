@@ -49,7 +49,7 @@ Navigation uses the URL hash, so the browser's Back and Forward buttons work and
 - **Print:** **Print section** prints the section you're viewing, without menus, buttons or calculators. Each table also has its own **Print** button. Choose *Save as PDF* in the print dialog to download it.
 - **Copy CSV:** copies a table to the clipboard so you can paste it into a spreadsheet.
 - **Inputs:** calculators accept decimals and fractions (`0.375`, `3/8`, `1-1/4`).
-- **Themes:** five, picked on the **Theme** page (`#theme`, linked from the bottom of Home and from the footer): Studio Daylight (the default), Drafting Paper, Brushed Aluminium, Machine Green and Slate Workshop (the darker one). The choice is kept on the device (`localStorage` key `tb-theme`). Until someone picks, a device in dark mode gets Slate Workshop. Fonts are stored in `fonts/` (Inter, Inter Tight, IBM Plex Sans, Archivo), so nothing loads from Google.
+- **Themes:** five, picked in **Settings** (`#settings`, the fifth tab in the bottom bar and header; also linked from the bottom of Home and the footer): Studio Daylight (the default), Drafting Paper, Brushed Aluminium, Machine Green and Slate Workshop (the darker one). The choice is kept on the device (`localStorage` key `tb-theme`). Until someone picks, a device in dark mode gets Slate Workshop. Fonts are stored in `fonts/` (Inter, Inter Tight, IBM Plex Sans, Archivo), so nothing loads from Google.
 - **Hosting:** double-click `index.html`, or put the folder on any static host (GitHub Pages, Netlify, an internal web server, a USB stick). It makes no network requests to other sites. Offline caching and install only work when it's served over HTTPS (or `localhost`), not from a double-clicked file.
 
 ## Files

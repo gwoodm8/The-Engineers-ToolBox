@@ -126,14 +126,14 @@ main { padding: 0 16px 48px; }
 @media (max-width: 899px) {
   .appnav {
     position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; gap: 0;
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(5, 1fr);
     background: var(--panel); border-top: 1px solid var(--line);
     padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
   }
   .appnav a { flex-direction: column; justify-content: center; gap: 2px; min-height: 54px; padding: 0; border-radius: 12px; font-size: 12px; }
   .appnav a:hover { background: none; }
   .appnav a.on { background: none; color: var(--ink); }
-  .appnav svg { border-radius: 999px; box-sizing: content-box; padding: 3px 16px; }
+  .appnav svg { border-radius: 999px; box-sizing: content-box; padding: 3px 14px; }
   .appnav a.on svg { background: var(--acc-fill); color: var(--acc-ink); }
   body { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
   #toast { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)) !important; z-index: 44; }
@@ -143,6 +143,7 @@ main { padding: 0 16px 48px; }
   .brand { font-size: 0; gap: 0; }     /* icon only: give the search the room */
 }
 @media (min-width: 900px) { .search { max-width: 420px; } }
+@media (min-width: 900px) and (max-width: 1099px) { .brand { font-size: 0; gap: 0; } } /* five tabs: give the search room */
 
 /* ---------- home: intro and bento tiles ---------- */
 .intro { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 48px; padding: clamp(28px, 6vw, 64px) 4px clamp(24px, 4vw, 40px); }

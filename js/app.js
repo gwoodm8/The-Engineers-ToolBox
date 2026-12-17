@@ -217,7 +217,7 @@
   const views = $$('.view');
   let pendingRow = null; // { table, row } to highlight after navigating from a search result
 
-  const NAV_FOR = { home: 'home', results: 'search', calcs: 'calcs', saved: 'saved' };
+  const NAV_FOR = { home: 'home', results: 'search', calcs: 'calcs', saved: 'saved', settings: 'settings' };
   function showView(id) {
     views.forEach(v => { v.hidden = v.id !== id; });
     // Sections and calculators keep the tab they were opened from (stored on the history entry)
@@ -273,7 +273,7 @@
     const el = hash && document.getElementById(hash);
     if (hash === 'search') view = 'results';
     else if (el && el.classList.contains('view') && el.id !== 'results') view = hash;
-    else if (el && el.closest('.sec')) { view = el.closest('.sec').id; target = el; }
+    else if (el && el.closest('.view')) { view = el.closest('.view').id; target = el; } // a part of a page, e.g. #theme in Settings
     if (q.value) { q.value = ''; updateClear(); }
     // A tab view sets the tab; anything else inherits the tab of the page it was opened from
     const tab = NAV_FOR[view] || (history.state && history.state.tab) || lastTab;
