@@ -349,6 +349,12 @@ code { overflow-wrap: anywhere; }
 
 @keyframes flash { from { background: var(--acc-soft); box-shadow: 0 0 0 2px var(--acc); } to { background: transparent; box-shadow: none; } }
 tr.flash td { animation: flash 2.4s ease-out; }
+/* Nearest drill finder ladder: the entered size sits in the middle, highlighted */
+.ladder tbody tr.you td { background: var(--acc-fill); color: var(--acc-ink); font-weight: 700; border-bottom-color: transparent; }
+.ladder tbody tr.you td:first-child { box-shadow: inset 4px 0 0 var(--acc-ink); }
+.ladder tbody tr.you + tr.you td:first-child { box-shadow: inset 4px 0 0 var(--acc-ink); }
+.ladder tbody tr:has(+ tr.you) td { border-bottom-color: transparent; }
+.ladder-key { display: flex; justify-content: space-between; gap: 12px; margin: 8px 4px 0; font-size: 13px; color: var(--mute); }
 .blk.flash { animation: flash 2s ease-out; border-radius: 10px; }
 
 @media print {
