@@ -261,6 +261,14 @@ td small { display: block; color: var(--mute); font-size: 13px; font-weight: 400
 .fr-st i { display: block; height: 2px; border-radius: 2px; background: var(--ink); }
 .fr-eq { font: 600 15px var(--mono); color: var(--ink); white-space: nowrap; }
 .f-frac { grid-column: span 2; }
+/* Wider screens: sit the fraction so its centre (whole number, dividing line
+ * and "= decimal") is level with the middle of the other boxes in the row.
+ * The stack is 40 + 5 + 2 + 5 + 40 = 92px, centre 46px; the other boxes are
+ * 44px, centre 22px from the row's bottom, so it hangs 24px below the row. */
+@media (min-width: 600px) {
+  .frac { margin-bottom: -24px; }
+  .fields:has(.f-frac:not([hidden])) { margin-bottom: 24px; }
+}
 @media (max-width: 599px) {
   .f-frac { grid-column: 1 / -1; }
   .frac > input { width: 4em; height: 48px; }
